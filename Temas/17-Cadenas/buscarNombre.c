@@ -4,7 +4,7 @@
 int main()
 {
   char frase[] = "carlos, pepe, maría, josefina, ignacio";
-  print("Ingrese un nombre para buscar: ");
+  printf("Ingrese un nombre para buscar: ");
 
   char nombre[20];
   scanf("%s", nombre);

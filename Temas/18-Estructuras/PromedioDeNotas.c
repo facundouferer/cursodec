@@ -1,4 +1,5 @@
 #include <stdio.h>
+#include <string.h>
 
 // Estructura que representa un estudiante
 struct Estudiante {

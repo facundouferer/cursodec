@@ -1,5 +1,6 @@
 #include <stdio.h>
 #include "menu.h"
+#include "operaciones.h"
 
 void mostrarMenu()
 {
