@@ -1,44 +1,47 @@
+/* Ordena 10 números aleatorios por inserción: cada elemento se ubica
+   en su lugar dentro de la parte izquierda, que ya está ordenada. */
 #include <stdio.h>
 #include <stdlib.h>
 #include <time.h>
 
-#define SIZE 10
+#define CANTIDAD 10
 
-void printArray(int arr[], int size) {
-    for(int i = 0; i < size; i++) {
-        printf("%d ", arr[i]);
+void mostrar(const int v[], int n) {
+    for (int i = 0; i < n; i++) {
+        printf("%d ", v[i]);
     }
     printf("\n");
 }
 
-void insertionSort(int arr[], int size) {
-    for(int i = 1; i < size; i++) {
-        int key = arr[i];
+void ordenarInsercion(int v[], int n) {
+    for (int i = 1; i < n; i++) {
+        int actual = v[i];
         int j = i - 1;
-        while(j >= 0 && arr[j] > key) {
-            arr[j + 1] = arr[j];
+        while (j >= 0 && v[j] > actual) {
+            v[j + 1] = v[j];
             j--;
         }
-        arr[j + 1] = key;
+        v[j + 1] = actual;
     }
 }
 
-int main() {
-    int numbers[SIZE];
-    srand((unsigned int)time(NULL));
+int main(void) {
+    int numeros[CANTIDAD];
 
-    // Generar números aleatorios entre 1 y 100
-    for(int i = 0; i < SIZE; i++) {
-        numbers[i] = rand() % 100 + 1;
+    srand((unsigned) time(NULL));
+
+    /* Números entre 1 y 100. */
+    for (int i = 0; i < CANTIDAD; i++) {
+        numeros[i] = rand() % 100 + 1;
     }
 
     printf("Antes de ordenar:\n");
-    printArray(numbers, SIZE);
+    mostrar(numeros, CANTIDAD);
 
-    insertionSort(numbers, SIZE);
+    ordenarInsercion(numeros, CANTIDAD);
 
     printf("Después de ordenar:\n");
-    printArray(numbers, SIZE);
+    mostrar(numeros, CANTIDAD);
 
     return 0;
 }

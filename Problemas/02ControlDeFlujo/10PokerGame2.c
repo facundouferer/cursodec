@@ -1,66 +1,60 @@
+/* Juego de alta-baja: se adivina si la carta (1 a 13) es alta o baja; con un 7 se pierde.
+   Cada acierto suma puntos y el premio del siguiente se duplica. */
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <time.h>
 
-int main()
-{
+int main(void) {
     char opcion;
-    int puntos = 1, totalPuntos = 0;
-    int carta;
+    int puntos = 1;
+    int totalPuntos = 0;
+    bool sigue = true;
 
-        printf("Bienvenido al juego de Poker Alta-Baja.\n");
+    srand((unsigned) time(NULL));
+
+    printf("Bienvenido al juego de Poker Alta-Baja.\n");
     printf("Debe adivinar si la carta es alta (A) o baja (B). Si sale 7, pierde.\n");
 
-    while (1)
-    {
-        carta = rand() % 13 + 1;
-
+    while (sigue) {
         printf("\nIngrese su elección (A para alta, B para baja): ");
-        scanf(" %c", &opcion);
+        if (scanf(" %c", &opcion) != 1) {
+            printf("\nNo hay más entrada.\n");
+            sigue = false;
+        } else if (opcion != 'A' && opcion != 'a' && opcion != 'B' && opcion != 'b') {
+            printf("Opción no válida.\n");
+        } else {
+            int carta = rand() % 13 + 1;
 
-        if (carta == 7)
-        {
-            printf("¡Salió un 7! Ha perdido.\n");
-            break;
-        }
+            printf("La carta fue ");
+            switch (carta) {
+                case 1:
+                    printf("A");
+                    break;
+                case 11:
+                    printf("J");
+                    break;
+                case 12:
+                    printf("Q");
+                    break;
+                case 13:
+                    printf("K");
+                    break;
+                default:
+                    printf("%d", carta);
+                    break;
+            }
 
-        char cartaStr;
+            bool eligioAlta = opcion == 'A' || opcion == 'a';
+            sigue = carta != 7 && eligioAlta == (carta > 7);
 
-        switch (carta)
-        {
-        case 1:
-            cartaStr = 'A';
-            break;
-        case 11:
-            cartaStr = 'J';
-            break;
-        case 12:
-            cartaStr = 'Q';
-            break;
-        case 13:
-            cartaStr = 'K';
-            break;
-        default:
-            cartaStr = carta + '0';
-            break;
-        }
-
-        if ((opcion == 'A' || opcion == 'a') && carta > 7)
-        {
-            printf("¡Correcto! La carta fue %c (Alta).\n", cartaStr);
-            totalPuntos += puntos;
-            puntos *= 2;
-        }
-        else if ((opcion == 'B' || opcion == 'b') && carta < 7)
-        {
-            printf("¡Correcto! La carta fue %c (Baja).\n", cartaStr);
-            totalPuntos += puntos;
-            puntos *= 2;
-        }
-        else
-        {
-            printf("¡Incorrecto! La carta fue %c. Ha perdido.\n", cartaStr);
-            break;
+            if (sigue) {
+                printf(". ¡Correcto!\n");
+                totalPuntos += puntos;
+                puntos *= 2;
+            } else {
+                printf(". Ha perdido.\n");
+            }
         }
     }
 

@@ -1,67 +1,49 @@
 /**
  Problema 01: Crear un programa que pida al usuario el ingreso de
- 3 frases y las órdenes de mayor a menor teniendo en cuenta
+ 3 frases y las ordene de mayor a menor teniendo en cuenta
  la cantidad de caracteres.
  */
 #include <stdio.h>
 #include <string.h>
 
-#define LARGO_MAXIMO 100 // Longitud máxima de las frases
+#define CANTIDAD 3
+#define LARGO_MAXIMO 100
 
-int main()
-{
-    char frase1[LARGO_MAXIMO], frase2[LARGO_MAXIMO], frase3[LARGO_MAXIMO];
-    int A, B, C;
-
-    // Solicitar al usuario que ingrese 3 frases
-    printf("Ingrese la primera frase: ");
-    fgets(frase1, LARGO_MAXIMO, stdin);
-
-    printf("Ingrese la segunda frase: ");
-    fgets(frase2, LARGO_MAXIMO, stdin);
-
-    printf("Ingrese la tercera frase: ");
-    fgets(frase3, LARGO_MAXIMO, stdin);
-
-    A = strlen(frase1);
-    B = strlen(frase2);
-    C = strlen(frase3);
-
-    if (A > B)
-    {
-        if (B > C)
-        {
-            printf("%s\n%s\n%s\n", frase1, frase2, frase3);
+/* Selección por longitud: en cada paso lleva adelante la frase más larga que queda. */
+void ordenarPorLongitud(char frases[][LARGO_MAXIMO], int n) {
+    for (int i = 0; i < n - 1; i++) {
+        int mayor = i;
+        for (int j = i + 1; j < n; j++) {
+            if (strlen(frases[j]) > strlen(frases[mayor])) {
+                mayor = j;
+            }
         }
-        else
-        {
-            if (A > C)
-            {
-                printf("%s\n%s\n%s\n", frase1, frase3, frase2);
-            }
-            else
-            {
-                printf("%s\n%s\n%s\n", frase3, frase1, frase2);
-            }
+        /* strcpy no admite copiar una cadena sobre sí misma. */
+        if (mayor != i) {
+            char auxiliar[LARGO_MAXIMO];
+            strcpy(auxiliar, frases[i]);
+            strcpy(frases[i], frases[mayor]);
+            strcpy(frases[mayor], auxiliar);
         }
     }
-    else
-    {
-        if (C > B)
-        {
-            printf("%s\n%s\n%s\n", frase3, frase2, frase1);
+}
+
+int main(void) {
+    char frases[CANTIDAD][LARGO_MAXIMO];
+
+    for (int i = 0; i < CANTIDAD; i++) {
+        printf("Ingrese la frase %d: ", i + 1);
+        if (fgets(frases[i], LARGO_MAXIMO, stdin) == NULL) {
+            printf("No se pudo leer la frase.\n");
+            return 1;
         }
-        else
-        {
-            if (A > C)
-            {
-                printf("%s\n%s\n%s\n", frase2, frase1, frase3);
-            }
-            else
-            {
-                printf("%s\n%s\n%s\n", frase2, frase3, frase1);
-            }
-        }
+        frases[i][strcspn(frases[i], "\n")] = '\0';
+    }
+
+    ordenarPorLongitud(frases, CANTIDAD);
+
+    for (int i = 0; i < CANTIDAD; i++) {
+        printf("%s\n", frases[i]);
     }
 
     return 0;

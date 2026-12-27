@@ -1,39 +1,41 @@
+/* Comprueba si una palabra está en un diccionario ordenado alfabéticamente,
+   con búsqueda binaria y strcmp para decidir en qué mitad seguir. */
 #include <stdio.h>
 #include <string.h>
 
-int main() {
-    char *diccionario[10] = {
-        "arbol",
-        "casa",
-        "computadora",
-        "gato",
-        "libro",
-        "mesa",
-        "perro",
-        "puerta",
-        "silla",
-        "ventana"
-    };
+#define CAPACIDAD 50
 
-    char palabra[50];
-    int inicio = 0, fin = 9, medio, encontrado = 0;
-
-    printf("Ingrese una palabra: ");
-    scanf("%49s", palabra);
-
-    while (inicio <= fin && !encontrado) {
-        medio = (inicio + fin) / 2;
-        int cmp = strcmp(palabra, diccionario[medio]);
-        if (cmp == 0) {
-            encontrado = 1;
-        } else if (cmp < 0) {
+int buscarPalabra(const char diccionario[][CAPACIDAD], int n, const char palabra[]) {
+    int inicio = 0;
+    int fin = n - 1;
+    while (inicio <= fin) {
+        int medio = inicio + (fin - inicio) / 2;
+        int comparacion = strcmp(palabra, diccionario[medio]);
+        if (comparacion == 0) {
+            return medio;
+        }
+        if (comparacion < 0) {
             fin = medio - 1;
         } else {
             inicio = medio + 1;
         }
     }
+    return -1;
+}
 
-    if (encontrado) {
+int main(void) {
+    const char diccionario[][CAPACIDAD] = {"arbol",  "casa", "computadora", "gato",  "libro",
+                                           "mesa",   "perro", "puerta",     "silla", "ventana"};
+    int n = (int) (sizeof diccionario / sizeof diccionario[0]);
+    char palabra[CAPACIDAD];
+
+    printf("Ingrese una palabra: ");
+    if (scanf("%49s", palabra) != 1) {
+        printf("No se pudo leer la palabra.\n");
+        return 1;
+    }
+
+    if (buscarPalabra(diccionario, n, palabra) != -1) {
         printf("La palabra '%s' existe en el diccionario.\n", palabra);
     } else {
         printf("La palabra '%s' NO existe en el diccionario.\n", palabra);

@@ -3,37 +3,47 @@
  */
 #include <stdio.h>
 
-void bubbleSort(int arr[], int n) {
-    for (int i = 0; i < n - 1; i++) {
-        for (int j = 0; j < n - i - 1; j++) {
-            if (arr[j] > arr[j + 1]) {
-                // Swap arr[j] and arr[j+1]
-                int temp = arr[j];
-                arr[j] = arr[j + 1];
-                arr[j + 1] = temp;
+#define CANTIDAD 5
+
+void intercambiar(int v[], int i, int j) {
+    int aux = v[i];
+    v[i] = v[j];
+    v[j] = aux;
+}
+
+/* Si una pasada no intercambia nada, el arreglo ya está ordenado. */
+void ordenarBurbuja(int v[], int n) {
+    for (int pasada = 0; pasada < n - 1; pasada++) {
+        bool huboIntercambio = false;
+        for (int j = 0; j < n - 1 - pasada; j++) {
+            if (v[j] > v[j + 1]) {
+                intercambiar(v, j, j + 1);
+                huboIntercambio = true;
             }
+        }
+        if (!huboIntercambio) {
+            break;
         }
     }
 }
 
-void printArray(int arr[], int n) {
+void mostrar(const int v[], int n) {
     for (int i = 0; i < n; i++) {
-        printf("%d ", arr[i]);
+        printf("%d ", v[i]);
     }
     printf("\n");
 }
 
-int main() {
-    int arr[5] = {64, 34, 25, 12, 22};
-    int n = 5;
+int main(void) {
+    int numeros[CANTIDAD] = {64, 34, 25, 12, 22};
 
     printf("Array antes: ");
-    printArray(arr, n);
+    mostrar(numeros, CANTIDAD);
 
-    bubbleSort(arr, n);
+    ordenarBurbuja(numeros, CANTIDAD);
 
     printf("Array después: ");
-    printArray(arr, n);
+    mostrar(numeros, CANTIDAD);
 
     return 0;
 }

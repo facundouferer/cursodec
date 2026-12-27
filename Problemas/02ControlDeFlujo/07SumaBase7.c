@@ -4,34 +4,34 @@ Realice un programa que sume en base siete dos números de una cifras ingresadas
 
 #include <stdio.h>
 
-int main()
-{
-    int num1, num2, sum;
+#define BASE 7
 
-    // Input two single-digit base-7 numbers
+int main(void) {
+    int num1, num2;
+
     printf("Ingrese el primer número en base 7 (0-6): ");
-    scanf("%d", &num1);
+    if (scanf("%d", &num1) != 1) {
+        printf("Entrada inválida.\n");
+        return 1;
+    }
     printf("Ingrese el segundo número en base 7 (0-6): ");
-    scanf("%d", &num2);
+    if (scanf("%d", &num2) != 1) {
+        printf("Entrada inválida.\n");
+        return 1;
+    }
 
-    // Validate input
-    if (num1 < 0 || num1 > 6 || num2 < 0 || num2 > 6)
-    {
+    if (num1 < 0 || num1 >= BASE || num2 < 0 || num2 >= BASE) {
         printf("Error: Los números deben estar en el rango 0-6.\n");
         return 1;
     }
 
-    // Perform the addition in base 7
-    sum = num1 + num2;
+    int suma = num1 + num2;
 
-    // Convert the result to base 7
-    if (sum >= 7)
-    {
-        printf("La suma en base 7 es: %d%d\n", sum / 7, sum % 7);
-    }
-    else
-    {
-        printf("La suma en base 7 es: %d\n", sum);
+    /* El cociente por 7 es el acarreo y el resto, la cifra de las unidades. */
+    if (suma >= BASE) {
+        printf("La suma en base 7 es: %d%d\n", suma / BASE, suma % BASE);
+    } else {
+        printf("La suma en base 7 es: %d\n", suma);
     }
 
     return 0;

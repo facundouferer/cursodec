@@ -10,39 +10,34 @@ Las cartas de poker van del 1 al 13.
 #include <stdlib.h>
 #include <time.h>
 
-int main()
-{
+int main(void) {
     int puntos = 1;
-    char eleccion;
-    int carta;
+    bool acierto = false;
 
-    srand(time(NULL));
+    srand((unsigned) time(NULL));
 
-    do
-    {
-        carta = rand() % 13 + 1;
+    do {
+        char eleccion;
+        int carta = rand() % 13 + 1;
 
         printf("\nAdivine si la carta es alta (a) o baja (b): ");
-        scanf(" %c", &eleccion);
-
-        if (carta == 7)
-        {
-            printf("La carta es %d. ¡Perdiste!\n", carta);
-            break;
+        if (scanf(" %c", &eleccion) != 1) {
+            printf("\nNo hay más entrada.\n");
+            return 1;
         }
 
-        if ((eleccion == 'a' && carta > 7) || (eleccion == 'b' && carta < 7))
-        {
+        bool alta = eleccion == 'a' || eleccion == 'A';
+        bool baja = eleccion == 'b' || eleccion == 'B';
+        acierto = (alta && carta > 7) || (baja && carta < 7);
+
+        if (acierto) {
             printf("¡Correcto! La carta era %d.\n", carta);
             puntos *= 2;
-        }
-        else
-        {
+        } else {
             printf("¡Incorrecto! La carta era %d. ¡Perdiste!\n", carta);
-            break;
         }
-    } while (puntos > 1);
+    } while (acierto);
 
-    printf("\nPuntaje final: %d", puntos);
+    printf("\nPuntaje final: %d\n", puntos);
     return 0;
 }

@@ -9,20 +9,31 @@ Hola, Juan. Tienes 25 años y mides 1.75 metros.
 
 #include <stdio.h>
 
-int main()
-{
-    char nombre[50];
+#define CAPACIDAD_NOMBRE 50
+
+int main(void) {
+    /* %49s lee una sola palabra y deja lugar para el terminador (lección 24). */
+    char nombre[CAPACIDAD_NOMBRE];
     int edad;
-    float altura;
+    double altura;
 
     printf("Ingrese su nombre: ");
-    scanf("%49s", nombre);
+    if (scanf("%49s", nombre) != 1) {
+        printf("Entrada inválida.\n");
+        return 1;
+    }
 
     printf("Ingrese su edad: ");
-    scanf("%d", &edad);
+    if (scanf("%d", &edad) != 1) {
+        printf("Edad inválida.\n");
+        return 1;
+    }
 
     printf("Ingrese su altura en metros: ");
-    scanf("%f", &altura);
+    if (scanf("%lf", &altura) != 1) {
+        printf("Altura inválida.\n");
+        return 1;
+    }
 
     printf("\nHola, %s. Tienes %d años y mides %.2f metros.\n", nombre, edad, altura);
 

@@ -1,22 +1,30 @@
 /**
  * Comparar dos cadenas
-Pedile al usuario que ingrese dos palabras. 
-El programa debe comparar si son iguales o no 
+Pide al usuario que ingrese dos palabras.
+El programa debe comparar si son iguales o no
 y mostrar un mensaje correspondiente. strcmp()
 
  */
 #include <stdio.h>
 #include <string.h>
 
-int main() {
-    char palabra1[100];
-    char palabra2[100];
+#define CAPACIDAD 100
+
+int main(void) {
+    char palabra1[CAPACIDAD];
+    char palabra2[CAPACIDAD];
 
     printf("Ingrese la primera palabra: ");
-    scanf("%99s", palabra1);
+    if (scanf("%99s", palabra1) != 1) {
+        printf("No se pudo leer la palabra.\n");
+        return 1;
+    }
 
     printf("Ingrese la segunda palabra: ");
-    scanf("%99s", palabra2);
+    if (scanf("%99s", palabra2) != 1) {
+        printf("No se pudo leer la palabra.\n");
+        return 1;
+    }
 
     if (strcmp(palabra1, palabra2) == 0) {
         printf("Las palabras son iguales.\n");

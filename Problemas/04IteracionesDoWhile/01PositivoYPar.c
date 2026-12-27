@@ -10,46 +10,36 @@ Menos de 60: Reprobado
 
 #include <stdio.h>
 
-int main()
-{
+int main(void) {
     int nota;
-    char continuar;
+    char continuar = 'n';
 
-    do
-    {
+    do {
         printf("Ingrese una nota (0-100): ");
-        scanf("%d", &nota);
-
-        if (nota < 0 || nota > 100)
-        {
-            printf("Nota fuera de rango. Intente nuevamente.\n");
+        if (scanf("%d", &nota) != 1) {
+            printf("Entrada inválida.\n");
+            return 1;
         }
-        else
-        {
-            if (nota >= 90)
-            {
-                printf("Calificación: Sobresaliente\n");
-            }
-            else if (nota >= 80)
-            {
-                printf("Calificación: Muy Bueno\n");
-            }
-            else if (nota >= 70)
-            {
-                printf("Calificación: Bueno\n");
-            }
-            else if (nota >= 60)
-            {
-                printf("Calificación: Aprobado\n");
-            }
-            else
-            {
-                printf("Calificación: Reprobado\n");
-            }
+
+        if (nota < 0 || nota > 100) {
+            printf("Nota fuera de rango. Intente nuevamente.\n");
+        } else if (nota >= 90) {
+            printf("Calificación: Sobresaliente\n");
+        } else if (nota >= 80) {
+            printf("Calificación: Muy Bueno\n");
+        } else if (nota >= 70) {
+            printf("Calificación: Bueno\n");
+        } else if (nota >= 60) {
+            printf("Calificación: Aprobado\n");
+        } else {
+            printf("Calificación: Reprobado\n");
         }
 
         printf("¿Desea ingresar otra nota? (s/n): ");
-        scanf(" %c", &continuar);
+        if (scanf(" %c", &continuar) != 1) {
+            printf("\nNo hay más entrada.\n");
+            return 1;
+        }
     } while (continuar == 's' || continuar == 'S');
 
     return 0;

@@ -5,31 +5,25 @@ Si es positivo, verifica si es par o impar.
 
 #include <stdio.h>
 
-int main()
-{
+int main(void) {
     int numero;
 
     printf("Ingrese un número: ");
-    scanf("%d", &numero);
+    if (scanf("%d", &numero) != 1) {
+        printf("Entrada inválida.\n");
+        return 1;
+    }
 
-    if (numero > 0)
-    {
+    if (numero > 0) {
         printf("El número es positivo.\n");
-        if (numero % 2 == 0)
-        {
+        if (numero % 2 == 0) {
             printf("El número es par.\n");
-        }
-        else
-        {
+        } else {
             printf("El número es impar.\n");
         }
-    }
-    else if (numero < 0)
-    {
+    } else if (numero < 0) {
         printf("El número es negativo.\n");
-    }
-    else
-    {
+    } else {
         printf("El número es cero.\n");
     }
 

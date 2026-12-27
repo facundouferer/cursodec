@@ -1,26 +1,32 @@
 /**
  * Contador de Palabras
-Escribí un programa que reciba una oración por teclado y cuente cuántas palabras contiene.
+Escribe un programa que reciba una oración por teclado y cuente cuántas palabras contiene.
  */
+#include <stddef.h>
 #include <stdio.h>
-#include <string.h>
 
-int main() {
-    char oracion[1000];
+#define CAPACIDAD 1000
+
+int main(void) {
+    char oracion[CAPACIDAD];
     int contador = 0;
-    int enPalabra = 0;
+    bool enPalabra = false;
 
     printf("Ingrese una oración: ");
-    fgets(oracion, sizeof(oracion), stdin);
+    if (fgets(oracion, sizeof oracion, stdin) == NULL) {
+        printf("No se pudo leer la oración.\n");
+        return 1;
+    }
 
-    for (int i = 0; oracion[i] != '\0'; i++) {
-        if (oracion[i] != ' ' && oracion[i] != '\n') {
+    /* Se cuenta cada comienzo de palabra, así los espacios repetidos no suman. */
+    for (size_t i = 0; oracion[i] != '\0'; i++) {
+        if (oracion[i] != ' ' && oracion[i] != '\t' && oracion[i] != '\n') {
             if (!enPalabra) {
                 contador++;
-                enPalabra = 1;
+                enPalabra = true;
             }
         } else {
-            enPalabra = 0;
+            enPalabra = false;
         }
     }
 
