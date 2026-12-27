@@ -1,12 +1,13 @@
+// Recorre un arreglo mostrando cada índice y su elemento (los índices empiezan en 0).
 #include <stdio.h>
 
-int main() {
-    int numeros[5] = {10, 20, 30, 40, 50};
+#define CANTIDAD 5
 
-    // Recorrido: mostrar cada número
-    for (int i = 0; i < 5; i++) {
-        printf("Elemento %d: %d\n", i, numeros[i]);
+int main(void) {
+    int numeros[CANTIDAD] = {10, 20, 30, 40, 50};
+
+    for (size_t i = 0; i < CANTIDAD; i++) {
+        printf("Elemento %zu: %d\n", i, numeros[i]);
     }
-
     return 0;
 }

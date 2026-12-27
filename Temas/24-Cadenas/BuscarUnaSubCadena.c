@@ -1,17 +1,15 @@
+/* Comprueba si un texto aparece dentro de otro con strstr.
+   strstr devuelve NULL cuando la subcadena no está. */
 #include <stdio.h>
 #include <string.h>
 
-int main()
-{
+int main(void) {
     char frase[] = "Me gusta programar en C";
-    char *ptr = strstr(frase, "programar");
+    char buscada[] = "programar";
 
-    if (ptr != NULL)
-    {
-        printf("Subcadena encontrada: %s\n", ptr);
-    }
-    else
-    {
+    if (strstr(frase, buscada) != NULL) {
+        printf("Subcadena encontrada: %s\n", buscada);
+    } else {
         printf("Subcadena no encontrada\n");
     }
 

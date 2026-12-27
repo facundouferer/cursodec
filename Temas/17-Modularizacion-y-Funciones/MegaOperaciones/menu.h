@@ -1,9 +1,8 @@
-// menu.h
+// Interfaz del menú.
 #ifndef MENU_H
 #define MENU_H
 
-// Declaración de funciones
-void mostrarMenu();
-void realizarOperaciones();
+void mostrarMenu(void);
+void realizarOperaciones(void);
 
 #endif

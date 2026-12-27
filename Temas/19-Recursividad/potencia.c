@@ -1,19 +1,15 @@
+// Potencia recursiva: b^0 = 1 y b^e = b * b^(e - 1).
 #include <stdio.h>
 
-int potencia(int num)
-{
-  if (num < 1)
-  {
-    return 1; // devuelve 1 ya q todo num elevado a la potencia d 0 es 1
-  }
-  else
-  {
-    return num * potencia(num - 1); // multiplica el num - 1 x si mismo hasta llegar a 1
-  }
+// Requiere exponente >= 0 y un resultado que entre en un long long.
+long long potencia(long long base, int exponente) {
+    if (exponente == 0) {
+        return 1;                                   // caso base
+    }
+    return base * potencia(base, exponente - 1);    // se acerca al caso base
 }
 
-int main()
-{
-  printf("%d", potencia(3));
-  return 0;
+int main(void) {
+    printf("3^4 = %lld\n", potencia(3, 4));
+    return 0;
 }

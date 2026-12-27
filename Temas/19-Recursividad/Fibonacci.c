@@ -1,15 +1,38 @@
+// Serie de Fibonacci: cada término es la suma de los dos anteriores.
+// La versión recursiva tiene costo exponencial; la iterativa resuelve n pasos.
 #include <stdio.h>
-//Serie de Fibonacci
-int fibonacci(int n) {
-    if (n == 0) return 0; // Caso base
-    if (n == 1) return 1; // Caso base
-    return fibonacci(n - 1) + fibonacci(n - 2); // Recursión
+
+#define TERMINOS 8
+
+// Requiere n >= 0.
+long long fibonacci(int n) {
+    if (n < 2) {
+        return n;                                   // casos base: 0 y 1
+    }
+    return fibonacci(n - 1) + fibonacci(n - 2);
 }
 
-int main() {
-    int i;
-    for (i = 0; i < 8; i++) {
-        printf("%d ", fibonacci(i));
+// Requiere n >= 0.
+long long fibonacciIterativo(int n) {
+    long long actual = 0;
+    long long siguiente = 1;
+    for (int i = 0; i < n; i++) {
+        long long suma = actual + siguiente;
+        actual = siguiente;
+        siguiente = suma;
     }
+    return actual;
+}
+
+int main(void) {
+    printf("Recursiva: ");
+    for (int i = 0; i < TERMINOS; i++) {
+        printf("%lld ", fibonacci(i));
+    }
+    printf("\nIterativa: ");
+    for (int i = 0; i < TERMINOS; i++) {
+        printf("%lld ", fibonacciIterativo(i));
+    }
+    printf("\n");
     return 0;
 }

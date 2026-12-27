@@ -1,48 +1,36 @@
+/* Una estructura individual y un arreglo de estructuras.
+   El arreglo se inicializa con inicializadores designados y se recorre. */
 #include <stdio.h>
 #include <string.h>
 
-// 1. Definimos una estructura llamada 'Persona'
 struct Persona {
     char nombre[50];
     int edad;
-    float altura;
+    double altura;
 };
 
-int main() {
-    // 2. Creamos una variable individual de tipo Persona (no está en el arreglo)
+int main(void) {
     struct Persona personaIndividual;
 
-    // Cargamos datos manualmente
     strcpy(personaIndividual.nombre, "Carlos");
     personaIndividual.edad = 30;
     personaIndividual.altura = 1.75;
 
-    // Mostramos los datos de la persona individual
     printf("=== Persona Individual ===\n");
     printf("Nombre: %s\n", personaIndividual.nombre);
     printf("Edad: %d\n", personaIndividual.edad);
     printf("Altura: %.2f m\n", personaIndividual.altura);
 
-    // 3. Creamos un arreglo de estructuras (varias personas)
-    struct Persona personas[3];
+    struct Persona personas[] = {
+        {.nombre = "Ana", .edad = 22, .altura = 1.60},
+        {.nombre = "Luis", .edad = 28, .altura = 1.80},
+        {.nombre = "María", .edad = 25, .altura = 1.65},
+    };
+    size_t cantidad = sizeof personas / sizeof personas[0];
 
-    // 4. Cargamos datos en el arreglo
-    strcpy(personas[0].nombre, "Ana");
-    personas[0].edad = 22;
-    personas[0].altura = 1.60;
-
-    strcpy(personas[1].nombre, "Luis");
-    personas[1].edad = 28;
-    personas[1].altura = 1.80;
-
-    strcpy(personas[2].nombre, "María");
-    personas[2].edad = 25;
-    personas[2].altura = 1.65;
-
-    // 5. Mostramos todos los datos del arreglo
     printf("\n=== Personas en el Arreglo ===\n");
-    for (int i = 0; i < 3; i++) {
-        printf("Persona %d:\n", i + 1);
+    for (size_t i = 0; i < cantidad; i++) {
+        printf("Persona %zu:\n", i + 1);
         printf("Nombre: %s\n", personas[i].nombre);
         printf("Edad: %d\n", personas[i].edad);
         printf("Altura: %.2f m\n", personas[i].altura);

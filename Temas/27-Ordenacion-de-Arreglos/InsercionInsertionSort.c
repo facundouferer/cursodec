@@ -1,25 +1,29 @@
+/* Ordenamiento por inserción: coloca cada elemento en su lugar
+   dentro de la parte izquierda, que ya está ordenada. */
 #include <stdio.h>
 
-int main() {
-    int arr[] = {8, 3, 5, 2, 4};
-    int n = sizeof(arr) / sizeof(arr[0]);
-    int i, key, j;
-
-    for (i = 1; i < n; i++) {
-        key = arr[i];
-        j = i - 1;
-
-        // Mueve los elementos mayores al key
-        while (j >= 0 && arr[j] > key) {
-            arr[j + 1] = arr[j];
+void ordenar_insercion(int v[], int n) {
+    for (int i = 1; i < n; i++) {
+        int actual = v[i];
+        int j = i - 1;
+        while (j >= 0 && v[j] > actual) {
+            v[j + 1] = v[j];
             j--;
         }
-        arr[j + 1] = key;
+        v[j + 1] = actual;
     }
+}
+
+int main(void) {
+    int arr[] = {8, 3, 5, 2, 4};
+    int n = (int)(sizeof arr / sizeof arr[0]);
+
+    ordenar_insercion(arr, n);
 
     printf("Arreglo ordenado: ");
-    for (i = 0; i < n; i++) {
+    for (int i = 0; i < n; i++) {
         printf("%d ", arr[i]);
     }
+    printf("\n");
     return 0;
 }

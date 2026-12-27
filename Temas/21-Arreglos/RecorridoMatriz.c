@@ -1,20 +1,20 @@
+// Recorre una matriz cuadrada respetando el orden por filas que tiene en memoria.
 #include <stdio.h>
 
-int main() {
-    int numeros[3][3] = {
+#define N 3
+
+int main(void) {
+    int numeros[N][N] = {
         {9, 8, 7},
         {6, 5, 4},
-        {3, 2, 1}
+        {3, 2, 1},
     };
-    int resultado;
-    // Recorrido: mostrar cada número
-    for (int i = 0; i < 3; i++) {
-        for(int j = 0; j < 3; j++) {
-            resultado = numeros[i][j];
-            printf("%d ", resultado);
+
+    for (size_t i = 0; i < N; i++) {
+        for (size_t j = 0; j < N; j++) {
+            printf("%d ", numeros[i][j]);
         }
         printf("\n");
     }
-
     return 0;
 }

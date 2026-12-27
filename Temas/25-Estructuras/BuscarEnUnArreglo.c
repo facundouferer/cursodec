@@ -1,38 +1,61 @@
+/* Busca una persona por nombre en un arreglo de estructuras.
+   Recorre el arreglo y compara el campo clave con strcmp. */
 #include <stdio.h>
 #include <string.h>
 
+#define CANTIDAD 3
+#define LARGO_NOMBRE 30
+
 struct Persona {
-    char nombre[30];
+    char nombre[LARGO_NOMBRE];
     int edad;
 };
 
-int main() {
-    struct Persona personas[3];
-    char buscado[30];
-    int encontrado = 0;
+void descartar_linea(void) {
+    int c;
+    while ((c = getchar()) != '\n' && c != EOF) {
+    }
+}
 
-    // Cargar datos de 3 personas
-    for (int i = 0; i < 3; i++) {
+bool leer_linea(char texto[], int capacidad) {
+    if (fgets(texto, capacidad, stdin) == NULL) {
+        return false;
+    }
+    texto[strcspn(texto, "\n")] = '\0';
+    return true;
+}
+
+int main(void) {
+    struct Persona personas[CANTIDAD];
+    char buscado[LARGO_NOMBRE];
+    bool encontrado = false;
+
+    for (int i = 0; i < CANTIDAD; i++) {
         printf("Persona %d\n", i + 1);
         printf("Nombre: ");
-        fgets(personas[i].nombre, sizeof(personas[i].nombre), stdin);
-        personas[i].nombre[strcspn(personas[i].nombre, "\n")] = '\0';
+        if (!leer_linea(personas[i].nombre, LARGO_NOMBRE)) {
+            printf("No se pudo leer el nombre.\n");
+            return 1;
+        }
 
         printf("Edad: ");
-        scanf("%d", &personas[i].edad);
-        getchar(); // Limpiar buffer
+        if (scanf("%d", &personas[i].edad) != 1) {
+            printf("Edad inválida.\n");
+            return 1;
+        }
+        descartar_linea();
     }
 
-    // Pedir nombre a buscar
     printf("\nIngrese el nombre a buscar: ");
-    fgets(buscado, sizeof(buscado), stdin);
-    buscado[strcspn(buscado, "\n")] = '\0';
+    if (!leer_linea(buscado, LARGO_NOMBRE)) {
+        printf("No se pudo leer el nombre.\n");
+        return 1;
+    }
 
-    // Buscar en el arreglo
-    for (int i = 0; i < 3; i++) {
+    for (int i = 0; i < CANTIDAD; i++) {
         if (strcmp(buscado, personas[i].nombre) == 0) {
             printf("Encontrado: %s tiene %d años.\n", personas[i].nombre, personas[i].edad);
-            encontrado = 1;
+            encontrado = true;
             break;
         }
     }

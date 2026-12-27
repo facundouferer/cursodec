@@ -1,65 +1,50 @@
+/* Ordena todos los valores de una matriz: los pasa a un arreglo lineal,
+   los ordena por burbuja y los copia de vuelta. */
 #include <stdio.h>
 
-// constantes para definir el tamaño de la matriz
 #define FILAS 3
 #define COLUMNAS 3
+#define TOTAL (FILAS * COLUMNAS)
 
-int main(void)
-{
-  int matriz[FILAS][COLUMNAS] = {
-      {3, 4, 8},
-      {9, 1, 2},
-      {6, 5, 7}};
-
-  int total = FILAS * COLUMNAS;
-  int valores[total];
-  int i, j;
-
-  // Transformar la matriz a un arreglo lineal.
-  int cont = 0;
-  for (i = 0; i < FILAS; i++)
-  {
-    for (j = 0; j < COLUMNAS; j++)
-    {
-      valores[cont] = matriz[i][j];
-      cont++;
+void ordenar_burbuja(int v[], int n) {
+    for (int pasada = 0; pasada < n - 1; pasada++) {
+        bool hubo_intercambio = false;
+        for (int j = 0; j < n - 1 - pasada; j++) {
+            if (v[j] > v[j + 1]) {
+                int aux = v[j];
+                v[j] = v[j + 1];
+                v[j + 1] = aux;
+                hubo_intercambio = true;
+            }
+        }
+        if (!hubo_intercambio) {
+            break;
+        }
     }
-  }
+}
 
-  // Ordenamiento por Burbuja.
-  for (i = 0; i < total - 1; i++)
-  {
-    for (j = i + 1; j < total; j++)
-    {
-      if (valores[i] > valores[j])
-      {
-        int tmp = valores[i];
-        valores[i] = valores[j];
-        valores[j] = tmp;
-      }
+int main(void) {
+    int matriz[FILAS][COLUMNAS] = {
+        {3, 4, 8},
+        {9, 1, 2},
+        {6, 5, 7}};
+    int valores[TOTAL];
+
+    for (int i = 0; i < FILAS; i++) {
+        for (int j = 0; j < COLUMNAS; j++) {
+            valores[i * COLUMNAS + j] = matriz[i][j];
+        }
     }
-  }
-  cont = 0;
 
-  // Copiar los valores ordenados de vuelta en la matriz.
-  for (i = 0; i < FILAS; i++)
-  {
-    for (j = 0; j < COLUMNAS; j++)
-    {
-      matriz[i][j] = valores[cont];
-      cont++;
+    ordenar_burbuja(valores, TOTAL);
+
+    for (int i = 0; i < FILAS; i++) {
+        for (int j = 0; j < COLUMNAS; j++) {
+            matriz[i][j] = valores[i * COLUMNAS + j];
+            printf("%d ", matriz[i][j]);
+        }
+        printf("\n");
     }
-  }
 
-  // Imprimir la matriz ordenada.
-  for (i = 0; i < FILAS; i++)
-  {
-    for (j = 0; j < COLUMNAS; j++)
-    {
-      printf("%d ", matriz[i][j]);
-    }
-    printf("\n");
-  }
-
-  return 0;
+    return 0;
 }

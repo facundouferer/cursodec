@@ -1,9 +1,9 @@
+// Muestra el menú y deriva cada opción a su operación.
 #include <stdio.h>
 #include "menu.h"
 #include "operaciones.h"
 
-void mostrarMenu()
-{
+void mostrarMenu(void) {
     printf("Seleccione una operación:\n");
     printf("Ingreso de 2 números:\n");
     printf("\t1. Resta\n");
@@ -18,48 +18,31 @@ void mostrarMenu()
     printf("Ingrese el número de la operación que desea realizar: ");
 }
 
-void realizarOperaciones()
-{
-    int operacion;
-    scanf("%d", &operacion);
-    switch (operacion)
-    {
+void realizarOperaciones(void) {
+    int operacion = leerEntero();
+
+    switch (operacion) {
     case 1:
-    {
         resta();
         break;
-    }
     case 2:
-    {
         division();
         break;
-    }
     case 3:
-    {
         potencia();
         break;
-    }
     case 4:
-    {
         factorial();
         break;
-    }
     case 5:
-    {
         tablaDeMultiplicar();
         break;
-    }
     case 6:
-    {
         suma();
         break;
-    }
     case 7:
-    {
         multiplicacion();
         break;
-    }
-   
     default:
         printf("Opción incorrecta\n");
         break;

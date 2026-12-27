@@ -1,19 +1,15 @@
+// Calculadora con menú repartida en módulos: main, menu y operaciones.
 #include <stdio.h>
-#include "operaciones.h"
 #include "menu.h"
+#include "operaciones.h"
 
-int main()
-{
-    char seguir = 'n';
-    do
-    {
+int main(void) {
+    do {
         mostrarMenu();
         realizarOperaciones();
-        printf("SEGUIR? SI NO: ");
-        while (getchar() != '\n')
-            ; 
-        scanf("%c", &seguir);
-    } while (seguir == 's');
- printf("Chau");
+        printf("¿Seguir? si(s) no(n): ");
+    } while (quiereSeguir());
+
+    printf("Chau\n");
     return 0;
 }

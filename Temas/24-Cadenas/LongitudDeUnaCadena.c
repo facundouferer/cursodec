@@ -1,10 +1,12 @@
+/* Calcula la longitud de una cadena con strlen.
+   El resultado es size_t y se muestra con %zu. */
 #include <stdio.h>
 #include <string.h>
 
-int main() {
+int main(void) {
     char texto[] = "Programar";
-    int longitud = strlen(texto);
+    size_t longitud = strlen(texto);
 
-    printf("Longitud de '%s': %d\n", texto, longitud);
+    printf("Longitud de '%s': %zu\n", texto, longitud);
     return 0;
 }
