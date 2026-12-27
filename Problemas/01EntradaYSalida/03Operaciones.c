@@ -5,20 +5,24 @@ Escribe un programa que pida al usuario dos números enteros, los sume, los rest
 
 #include <stdio.h>
 
-int main()
-{
+int main(void) {
     int num1, num2;
-    int suma, resta, multiplicacion;
 
     printf("Ingrese el primer número entero: ");
-    scanf("%d", &num1);
+    if (scanf("%d", &num1) != 1) {
+        printf("Entrada inválida.\n");
+        return 1;
+    }
 
     printf("Ingrese el segundo número entero: ");
-    scanf("%d", &num2);
+    if (scanf("%d", &num2) != 1) {
+        printf("Entrada inválida.\n");
+        return 1;
+    }
 
-    suma = num1 + num2;
-    resta = num1 - num2;
-    multiplicacion = num1 * num2;
+    int suma = num1 + num2;
+    int resta = num1 - num2;
+    int multiplicacion = num1 * num2;
 
     printf("La suma de los números es: %d\n", suma);
     printf("La resta de los números es: %d\n", resta);

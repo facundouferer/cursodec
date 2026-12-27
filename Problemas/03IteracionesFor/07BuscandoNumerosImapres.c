@@ -1,25 +1,23 @@
+/* Recorre los números del 1 al 20, duplica los impares y deja igual los pares.
+   El patrón contador indica cuántos impares se encontraron. */
+
 #include <stdio.h>
 
-int main() {
-    int original[] = {1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 98, 12};
+#define ULTIMO 20
 
-    int size = sizeof(original) / sizeof(original[0]);
-    
-    int modified[size];
+int main(void) {
+    int impares = 0;
 
-    for (int i = 0; i < size; i++) {
-        if (original[i] % 2 != 0) {
-            modified[i] = original[i] * 2;
+    printf("Secuencia modificada: ");
+    for (int i = 1; i <= ULTIMO; i++) {
+        if (i % 2 != 0) {
+            printf("%d ", i * 2);
+            impares++;
         } else {
-            modified[i] = original[i];
+            printf("%d ", i);
         }
     }
-
-    printf("Arreglo modificado: ");
-    for (int i = 0; i < size; i++) {
-        printf("%d ", modified[i]);
-    }
-    printf("\n");
+    printf("\nImpares encontrados: %d\n", impares);
 
     return 0;
 }

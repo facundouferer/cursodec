@@ -1,24 +1,31 @@
 /**
  * Eliminar espacios
-Pedí al usuario una frase con espacios y mostrá esa frase sin espacios.
+Pide al usuario una frase con espacios y muestra esa frase sin espacios.
  */
+#include <stddef.h>
 #include <stdio.h>
-#include <string.h>
 
-int main() {
-    char frase[100], sinEspacios[100];
-    int j = 0;
+#define CAPACIDAD 100
+
+int main(void) {
+    char frase[CAPACIDAD];
+    char sinEspacios[CAPACIDAD];
+    size_t j = 0;
 
     printf("Ingrese una frase con espacios: ");
-    fgets(frase, sizeof(frase), stdin);
+    if (fgets(frase, sizeof frase, stdin) == NULL) {
+        printf("No se pudo leer la frase.\n");
+        return 1;
+    }
 
-    // Eliminar espacios
-    for (int i = 0; i < strlen(frase); i++) {
+    /* j avanza solo cuando se copia un carácter. */
+    for (size_t i = 0; frase[i] != '\0'; i++) {
         if (frase[i] != ' ' && frase[i] != '\n') {
-            sinEspacios[j++] = frase[i]; 
+            sinEspacios[j] = frase[i];
+            j++;
         }
     }
-    sinEspacios[j] = '\0'; // Terminar la cadena
+    sinEspacios[j] = '\0';
 
     printf("Frase sin espacios: %s\n", sinEspacios);
 

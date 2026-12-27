@@ -13,56 +13,58 @@ Es importante que se guarde la cantidad de veces que el usuario ganó y se muest
 #include <stdlib.h>
 #include <time.h>
 
-int main()
-{
-    int numeroSecreto, intento, intentosRestantes, jugarNuevamente, victorias = 0;
-    char respuesta;
+#define MAXIMO_INTENTOS 7
 
-    srand(time(NULL));
+int main(void) {
+    int victorias = 0;
+    char respuesta = 'n';
 
-    do
-    {
-        numeroSecreto = rand() % 100 + 1;
-        intentosRestantes = 7;
+    srand((unsigned) time(NULL));
+
+    do {
+        int numeroSecreto = rand() % 100 + 1;
+        int intentosRestantes = MAXIMO_INTENTOS;
+        bool adivino = false;
+
         printf("¡Bienvenido al juego de adivinanza!\n");
-        printf("He generado un número entre 1 y 100. Tienes 7 intentos para adivinarlo.\n");
+        printf("He generado un número entre 1 y 100. Tienes %d intentos para adivinarlo.\n",
+               MAXIMO_INTENTOS);
 
-        while (intentosRestantes > 0)
-        {
+        do {
+            int intento;
+
             printf("Ingresa tu intento: ");
-            scanf("%d", &intento);
+            if (scanf("%d", &intento) != 1) {
+                printf("Entrada inválida.\n");
+                return 1;
+            }
+            intentosRestantes--;
 
-            if (intento == numeroSecreto)
-            {
+            if (intento == numeroSecreto) {
                 printf("¡Adivinaste!\n");
                 victorias++;
-                break;
-            }
-            else if (intento > numeroSecreto)
-            {
+                adivino = true;
+            } else if (intento > numeroSecreto) {
                 printf("Muy alto.\n");
-            }
-            else
-            {
+            } else {
                 printf("Muy bajo.\n");
             }
 
-            intentosRestantes--;
-            if (intentosRestantes > 0)
-            {
+            if (!adivino && intentosRestantes > 0) {
                 printf("Te quedan %d intentos.\n", intentosRestantes);
             }
-            else
-            {
-                printf("Lo siento, te quedaste sin intentos. El número secreto era %d.\n", numeroSecreto);
-            }
+        } while (!adivino && intentosRestantes > 0);
+
+        if (!adivino) {
+            printf("Lo siento, te quedaste sin intentos. El número secreto era %d.\n",
+                   numeroSecreto);
         }
 
         printf("¿Quieres jugar nuevamente? (s/n): ");
-        scanf(" %c", &respuesta);
-        jugarNuevamente = (respuesta == 's' || respuesta == 'S');
-
-    } while (jugarNuevamente);
+        if (scanf(" %c", &respuesta) != 1) {
+            respuesta = 'n';
+        }
+    } while (respuesta == 's' || respuesta == 'S');
 
     printf("Gracias por jugar. Ganaste %d veces. ¡Hasta la próxima!\n", victorias);
 

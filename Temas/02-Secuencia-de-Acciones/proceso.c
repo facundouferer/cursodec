@@ -1,11 +1,13 @@
-#include <stdio.h>
-#include <unistd.h> // Para usar sleep()
+// Un proceso que pasa por un estado de espera.
+// sleep() es de POSIX (Linux y macOS), no de C estándar.
 
-int main()
-{
-  printf("Proceso en ejecución...\n");
-  printf("Voy a dormir por 5 segundos.\n");
-  sleep(5); // El proceso entra en estado de espera.
-  printf("Proceso finalizado.\n");
-  return 0;
+#include <stdio.h>
+#include <unistd.h>
+
+int main(void) {
+    printf("Proceso en ejecución...\n");
+    printf("Voy a dormir por 5 segundos.\n");
+    sleep(5); // el proceso queda en estado de espera
+    printf("Proceso finalizado.\n");
+    return 0;
 }

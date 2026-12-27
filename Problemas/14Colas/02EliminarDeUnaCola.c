@@ -1,91 +1,103 @@
+// Desencolar (dequeue): sale el primer elemento que entró (FIFO).
 #include <stdio.h>
 #include <stdlib.h>
 
-// Definición del nodo de la cola
-struct Nodo {
+typedef struct Nodo {
     int dato;
-    struct Nodo* siguiente;
-};
+    struct Nodo *siguiente;   // el que llegó después
+} Nodo;
 
-// Función para insertar un elemento en la cola (enqueue)
-void enqueue(struct Nodo** frente, struct Nodo** final, int valor) {
-    struct Nodo* nuevoNodo = (struct Nodo*)malloc(sizeof(struct Nodo));
-    nuevoNodo->dato = valor;
-    nuevoNodo->siguiente = NULL;
+// La cola es dueña de sus nodos. frente y final son ambos NULL o ambos no NULL.
+typedef struct {
+    Nodo *frente;
+    Nodo *final;
+    size_t cantidad;
+} Cola;
 
-    if (*final == NULL) {
-        *frente = nuevoNodo;
-        *final = nuevoNodo;
+// Devuelve false si no hay memoria (la cola queda igual).
+bool cola_encolar(Cola *cola, int dato) {
+    Nodo *nodo = malloc(sizeof *nodo);
+    if (nodo == NULL) {
+        return false;
+    }
+    nodo->dato = dato;
+    nodo->siguiente = NULL;
+    if (cola->final == NULL) {
+        cola->frente = nodo;
     } else {
-        (*final)->siguiente = nuevoNodo;
-        *final = nuevoNodo;
+        cola->final->siguiente = nodo;
     }
+    cola->final = nodo;
+    cola->cantidad++;
+    return true;
 }
 
-// Función para eliminar el primer elemento de la cola (dequeue)
-void dequeue(struct Nodo** frente, struct Nodo** final) {
-    if (*frente == NULL) {
-        printf("La cola está vacía, no hay elementos para eliminar.\n");
-        return;
+// Devuelve false si la cola está vacía (*dato no se modifica).
+bool cola_desencolar(Cola *cola, int *dato) {
+    if (cola->frente == NULL) {
+        return false;
     }
-
-    // Guardamos el nodo que vamos a eliminar
-    struct Nodo* temp = *frente;
-    // Movemos el frente al siguiente nodo
-    *frente = (*frente)->siguiente;
-
-    // Si la cola queda vacía, también actualizamos el final a NULL
-    if (*frente == NULL) {
-        *final = NULL;
+    Nodo *viejo = cola->frente;
+    *dato = viejo->dato;
+    cola->frente = viejo->siguiente;
+    if (cola->frente == NULL) {
+        cola->final = NULL;   // si no, final quedaría colgando
     }
-
-    printf("Se eliminó el elemento: %d\n", temp->dato);
-    free(temp);
+    free(viejo);
+    cola->cantidad--;
+    return true;
 }
 
-// Función para mostrar la cola completa
-void mostrarCola(struct Nodo* frente) {
-    if (frente == NULL) {
+void cola_mostrar(const Cola *cola) {
+    if (cola->frente == NULL) {
         printf("La cola está vacía.\n");
         return;
     }
-    printf("Elementos actuales en la cola: ");
-    struct Nodo* actual = frente;
-    while (actual != NULL) {
+    printf("Elementos en la cola (del frente al final): ");
+    for (const Nodo *actual = cola->frente; actual != NULL; actual = actual->siguiente) {
         printf("%d ", actual->dato);
-        actual = actual->siguiente;
     }
     printf("\n");
 }
 
-int main() {
-    struct Nodo* frente = NULL;
-    struct Nodo* final = NULL;
-    int numero;
+void cola_destruir(Cola *cola) {
+    Nodo *actual = cola->frente;
+    while (actual != NULL) {
+        Nodo *siguiente = actual->siguiente;
+        free(actual);
+        actual = siguiente;
+    }
+    cola->frente = NULL;
+    cola->final = NULL;
+    cola->cantidad = 0;
+}
 
-    // Insertar 3 números en la cola
-    for (int i = 0; i < 3; i++) {
+int main(void) {
+    const int cantidad = 3;
+    Cola cola = {NULL, NULL, 0};
+
+    for (int i = 0; i < cantidad; i++) {
+        int numero = 0;
         printf("Ingrese un número para insertar en la cola: ");
-        scanf("%d", &numero);
-        enqueue(&frente, &final, numero);
+        if (scanf("%d", &numero) != 1) {
+            printf("Entrada inválida.\n");
+            cola_destruir(&cola);
+            return 1;
+        }
+        if (!cola_encolar(&cola, numero)) {
+            fprintf(stderr, "Sin memoria.\n");
+            cola_destruir(&cola);
+            return 1;
+        }
     }
 
-    // Mostrar la cola antes de eliminar
-    mostrarCola(frente);
+    cola_mostrar(&cola);
 
-    // Eliminar el primer elemento (dequeue)
-    dequeue(&frente, &final);
-
-    // Mostrar la cola después de eliminar
-    mostrarCola(frente);
-
-    // Liberar memoria restante
-    struct Nodo* temp;
-    while (frente != NULL) {
-        temp = frente;
-        frente = frente->siguiente;
-        free(temp);
+    int valor = 0;
+    if (cola_desencolar(&cola, &valor)) {
+        printf("Se eliminó el elemento: %d\n", valor);
     }
-
+    cola_mostrar(&cola);
+    cola_destruir(&cola);
     return 0;
 }

@@ -1,36 +1,45 @@
+/* Carga calificaciones de 0 a 10 mientras el usuario quiera (o hasta ingresar -1)
+   y muestra la cantidad y el promedio, con un contador y un acumulador. */
 #include <stdio.h>
 
-int main()
-{
-    int calificacion, suma = 0, cont = 0;
-    float promedio;
-    char rep = 's';
-    while (rep == 's' || rep == 'S')
-    {
-        printf("Ingrese una calificacion: ");
-        scanf("%d", &calificacion);
-        if (calificacion >= 0 && calificacion <= 10)
-        {
-            suma = suma + calificacion;
-            cont = cont + 1;
+int main(void) {
+    int calificacion;
+    int suma = 0;
+    int contador = 0;
+    char repetir = 's';
+
+    while (repetir == 's' || repetir == 'S') {
+        printf("Ingrese una calificación (-1 para terminar): ");
+        if (scanf("%d", &calificacion) != 1) {
+            printf("Entrada inválida.\n");
+            return 1;
         }
-        else if (calificacion == -1)
-        {
+
+        if (calificacion == -1) {
             break;
         }
-        else
-        {
-            printf("Error: La calificacion va de 0 a 10\n");
+        if (calificacion >= 0 && calificacion <= 10) {
+            suma += calificacion;
+            contador++;
+        } else {
+            printf("Error: La calificación va de 0 a 10\n");
         }
-        printf("Quiere ingresar la calificacion de otro estudiante? (s/n): ");
-        scanf(" %c", &rep);
+
+        printf("¿Quiere ingresar la calificación de otro estudiante? (s/n): ");
+        if (scanf(" %c", &repetir) != 1) {
+            repetir = 'n';
+        }
     }
-    if (cont > 0)
-    {
-        promedio = (suma / cont);
+
+    if (contador > 0) {
+        /* La conversión evita la división entera. */
+        double promedio = (double) suma / contador;
         printf("Resultados\n");
-        printf("La cantidad de calificaciones ingresadas es: %d\n", cont);
+        printf("La cantidad de calificaciones ingresadas es: %d\n", contador);
         printf("El promedio de las calificaciones es: %.2f\n", promedio);
+    } else {
+        printf("No se ingresaron calificaciones.\n");
     }
+
     return 0;
 }

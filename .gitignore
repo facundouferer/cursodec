@@ -1,3 +1,5 @@
 # Ignorar todas las carpetas output en cualquier nivel
 **/output/
 .vscode/
+*.dSYM/
+.DS_Store

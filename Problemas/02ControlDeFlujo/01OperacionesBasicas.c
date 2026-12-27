@@ -9,24 +9,27 @@ División
 
 #include <stdio.h>
 
-int main()
-{
-    float num1, num2;
+int main(void) {
+    double num1, num2;
+
     printf("Ingrese el primer número: ");
-    scanf("%f", &num1);
+    if (scanf("%lf", &num1) != 1) {
+        printf("Entrada inválida.\n");
+        return 1;
+    }
     printf("Ingrese el segundo número: ");
-    scanf("%f", &num2);
+    if (scanf("%lf", &num2) != 1) {
+        printf("Entrada inválida.\n");
+        return 1;
+    }
 
     printf("Suma: %.2f\n", num1 + num2);
     printf("Resta: %.2f\n", num1 - num2);
     printf("Multiplicación: %.2f\n", num1 * num2);
 
-    if (num2 != 0)
-    {
+    if (num2 != 0.0) {
         printf("División: %.2f\n", num1 / num2);
-    }
-    else
-    {
+    } else {
         printf("División: No se puede dividir por cero.\n");
     }
 

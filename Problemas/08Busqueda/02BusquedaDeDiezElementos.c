@@ -1,36 +1,53 @@
+/* Lee 10 números en orden ascendente y busca uno con búsqueda binaria.
+   Verifica el orden, porque sin él la búsqueda binaria responde mal. */
 #include <stdio.h>
 
-int main() {
-    int arr[10];
-    int i, num, left, right, mid, found = 0;
+#define CANTIDAD 10
 
-    printf("Ingrese 10 numeros ordenados en forma ascendente:\n");
-    for(i = 0; i < 10; i++) {
-        scanf("%d", &arr[i]);
-    }
-
-    printf("Ingrese el numero a buscar: ");
-    scanf("%d", &num);
-
-    left = 0;
-    right = 9;
-    found = 0;
-
-    while(left <= right && !found) {
-        mid = (left + right) / 2;
-        if(arr[mid] == num) {
-            found = 1;
-        } else if(arr[mid] < num) {
-            left = mid + 1;
+int buscarBinaria(const int v[], int n, int clave) {
+    int inicio = 0;
+    int fin = n - 1;
+    while (inicio <= fin) {
+        int medio = inicio + (fin - inicio) / 2;
+        if (v[medio] == clave) {
+            return medio;
+        }
+        if (v[medio] < clave) {
+            inicio = medio + 1;
         } else {
-            right = mid - 1;
+            fin = medio - 1;
+        }
+    }
+    return -1;
+}
+
+int main(void) {
+    int numeros[CANTIDAD];
+    int clave;
+
+    printf("Ingrese %d números ordenados en forma ascendente:\n", CANTIDAD);
+    for (int i = 0; i < CANTIDAD; i++) {
+        if (scanf("%d", &numeros[i]) != 1) {
+            printf("Entrada inválida.\n");
+            return 1;
+        }
+        if (i > 0 && numeros[i] < numeros[i - 1]) {
+            printf("Los números no están en orden ascendente.\n");
+            return 1;
         }
     }
 
-    if(found) {
-        printf("El numero %d fue encontrado en la posicion %d.\n", num, mid);
+    printf("Ingrese el número a buscar: ");
+    if (scanf("%d", &clave) != 1) {
+        printf("Entrada inválida.\n");
+        return 1;
+    }
+
+    int posicion = buscarBinaria(numeros, CANTIDAD, clave);
+    if (posicion != -1) {
+        printf("El número %d fue encontrado en la posición %d.\n", clave, posicion);
     } else {
-        printf("El numero %d no fue encontrado.\n", num);
+        printf("El número %d no fue encontrado.\n", clave);
     }
 
     return 0;

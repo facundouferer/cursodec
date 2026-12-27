@@ -1,45 +1,77 @@
+// Lista enlazada: cada número nuevo se inserta al inicio, así quedan en orden inverso.
 #include <stdio.h>
 #include <stdlib.h>
 
-// Definición del nodo de la lista
-struct Nodo {
-    int dato;               // Dato que se guarda
-    struct Nodo* siguiente; // Puntero al siguiente nodo
-};
+typedef struct Nodo {
+    int dato;
+    struct Nodo *siguiente;   // próximo nodo, o NULL si es el último
+} Nodo;
 
-// Función para insertar un nodo al inicio de la lista
-void insertarAlInicio(struct Nodo** cabeza, int valor) {
-    struct Nodo* nuevo = (struct Nodo*)malloc(sizeof(struct Nodo)); // Creamos un nuevo nodo
-    nuevo->dato = valor; //asignamos el valor al nuevo nodo
-    nuevo->siguiente = *cabeza; // El nuevo apunta al anterior primer nodo
-    *cabeza = nuevo;// Ahora el nuevo nodo es la cabeza de la lista
-}
-
-// Función para mostrar los elementos de la lista
-void mostrarLista(struct Nodo* cabeza) { // Recibe la cabeza de la lista
-    printf("Elementos de la lista:\n"); // Mensaje inicial
-    while (cabeza != NULL) {
-        printf("%d -> ", cabeza->dato); // Mostramos el dato del nodo actual
-        cabeza = cabeza->siguiente; // Avanzamos al siguiente nodo
+// El llamador es dueño del nodo devuelto. NULL si no hay memoria.
+Nodo *crear_nodo(int dato) {
+    Nodo *nodo = malloc(sizeof *nodo);
+    if (nodo == NULL) {
+        return NULL;
     }
-    printf("NULL\n"); // Indicamos el final de la lista
+    nodo->dato = dato;
+    nodo->siguiente = NULL;
+    return nodo;
 }
 
-int main() {
-    struct Nodo* lista = NULL; // Inicialmente, el nodo cabeza es NULL (lista vacía)
-    int numero;
+// Recibe Nodo ** porque modifica la cabeza. Devuelve false si no hay memoria.
+bool insertar_al_inicio(Nodo **cabeza, int dato) {
+    Nodo *nuevo = crear_nodo(dato);
+    if (nuevo == NULL) {
+        return false;
+    }
+    nuevo->siguiente = *cabeza;
+    *cabeza = nuevo;
+    return true;
+}
 
-    char seguir = 's'; //variable de control para seguir ingresando números
-    while(seguir == 's' || seguir == 'S') {
+void mostrar_lista(const Nodo *cabeza) {
+    for (const Nodo *actual = cabeza; actual != NULL; actual = actual->siguiente) {
+        printf("%d -> ", actual->dato);
+    }
+    printf("NULL\n");
+}
+
+// Libera todos los nodos y deja la lista vacía.
+void destruir_lista(Nodo **cabeza) {
+    Nodo *actual = *cabeza;
+    while (actual != NULL) {
+        Nodo *siguiente = actual->siguiente;   // guardar antes de liberar
+        free(actual);
+        actual = siguiente;
+    }
+    *cabeza = NULL;
+}
+
+int main(void) {
+    Nodo *lista = NULL;
+    char seguir = 's';
+
+    while (seguir == 's' || seguir == 'S') {
+        int numero = 0;
         printf("Ingrese un número: ");
-        scanf("%d", &numero);
-        insertarAlInicio(&lista, numero); // Insertamos el número al inicio
+        if (scanf("%d", &numero) != 1) {
+            printf("Entrada inválida.\n");
+            destruir_lista(&lista);
+            return 1;
+        }
+        if (!insertar_al_inicio(&lista, numero)) {
+            fprintf(stderr, "Sin memoria.\n");
+            destruir_lista(&lista);
+            return 1;
+        }
         printf("¿Desea ingresar otro número? (s/n): ");
-        scanf(" %c", &seguir); // Espacio antes de %c para ignorar espacios en blanco
+        if (scanf(" %c", &seguir) != 1) {
+            break;
+        }
     }
 
-    // Mostramos la lista resultante
-    mostrarLista(lista);
-
+    printf("Elementos de la lista:\n");
+    mostrar_lista(lista);
+    destruir_lista(&lista);
     return 0;
 }

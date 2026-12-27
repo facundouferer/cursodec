@@ -5,23 +5,27 @@ Crear un programa que solicite al usuario la cantidad de notas que ingresará y 
 
 #include <stdio.h>
 
-int main()
-{
+int main(void) {
     int cantidadNotas;
-    float suma = 0, nota, promedio;
+    double suma = 0.0;
 
     printf("Ingrese la cantidad de notas que ingresará: ");
-    scanf("%d", &cantidadNotas);
+    if (scanf("%d", &cantidadNotas) != 1 || cantidadNotas < 1) {
+        printf("La cantidad debe ser un entero positivo.\n");
+        return 1;
+    }
 
-    for (int i = 0; i < cantidadNotas; i++)
-    {
+    for (int i = 0; i < cantidadNotas; i++) {
+        double nota;
         printf("Ingrese la nota %d: ", i + 1);
-        scanf("%f", &nota);
+        if (scanf("%lf", &nota) != 1) {
+            printf("Entrada inválida.\n");
+            return 1;
+        }
         suma += nota;
     }
 
-    promedio = suma / cantidadNotas;
-    printf("El promedio de las notas es: %.2f\n", promedio);
+    printf("El promedio de las notas es: %.2f\n", suma / cantidadNotas);
 
     return 0;
 }

@@ -9,29 +9,17 @@ on:
 jobs:
   compile:
     name: Compile all C programs
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
 
-      - name: Compile every .c file
+      - name: Compile every program with the course rules
+        run: CC=gcc-14 scripts/check.sh Temas Problemas Desafios programas Finales/Final* Parciales/Parcial01 Parciales/Parcial02
+
+      - name: Check syntax of archived exams
         run: |
-          set +e
-          failed=0
-          total=0
-          while IFS= read -r file; do
-            total=$((total + 1))
-            output=$(gcc -Wall -fsyntax-only "$file" 2>&1)
-            if [ $? -ne 0 ]; then
-              failed=$((failed + 1))
-              echo "::error file=$file::Compilation failed"
-              echo "$output"
-            elif [ -n "$output" ]; then
-              echo "::warning file=$file::Compiled with warnings"
-              echo "$output"
-            fi
-          done < <(find . -name '*.c' -not -path './.git/*' | sort)
-          echo "Compiled $total files, $failed with errors"
-          [ "$failed" -eq 0 ]
+          find Parciales/Anteriores -name '*.c' -print0 |
+            xargs -0 -n1 gcc-14 -fsyntax-only
 
   conflicts:
     name: Check merge conflicts

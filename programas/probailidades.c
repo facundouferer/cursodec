@@ -1,38 +1,34 @@
+// Frecuencia relativa de cara (1) y seca (2) en una serie de tiradas.
 #include <stdio.h>
-#include <math.h>
-int main()
-{
-  int cara = 0, seca = 0, resulado, totalTiradas;
-  float frecuenciaRelativaCara, frecuenciaRelativaSeca;
 
-  printf("Ingrese el número de tiradas: ");
-  scanf("%d", &totalTiradas);
-  int desContador = totalTiradas;
+int main(void) {
+    int total = 0;
 
-  while (desContador > 0)
-  {
-    printf("Ingrese el resultado: ");
-    scanf("%d", &resulado);
-
-    if (resulado >= 1 && resulado <= 2)
-    {
-      if (resulado == 1)
-      {
-        cara++;
-      }
-      else
-      {
-        seca++;
-      }
+    printf("Ingrese el número de tiradas: ");
+    if (scanf("%d", &total) != 1 || total <= 0) {
+        printf("Entrada inválida.\n");
+        return 1;
     }
-    desContador--;
-  }
 
-  frecuenciaRelativaCara = (float)cara / totalTiradas;
-  frecuenciaRelativaSeca = (float)seca / totalTiradas;
+    int cara = 0;
+    int seca = 0;
+    while (cara + seca < total) {
+        int resultado = 0;
+        printf("Ingrese el resultado (1 cara, 2 seca): ");
+        if (scanf("%d", &resultado) != 1) {
+            printf("Entrada inválida.\n");
+            return 1;
+        }
+        if (resultado == 1) {
+            cara++;
+        } else if (resultado == 2) {
+            seca++;
+        } else {
+            printf("Resultado no válido, ingréselo de nuevo.\n");
+        }
+    }
 
-  printf("Frecuencia relativa de cara: %.2f%%\n", frecuenciaRelativaCara * 100);
-  printf("Frecuencia relativa de seca: %.2f%%\n", frecuenciaRelativaSeca * 100);
-
-  return 0;
+    printf("Frecuencia relativa de cara: %.2f%%\n", 100.0 * cara / total);
+    printf("Frecuencia relativa de seca: %.2f%%\n", 100.0 * seca / total);
+    return 0;
 }

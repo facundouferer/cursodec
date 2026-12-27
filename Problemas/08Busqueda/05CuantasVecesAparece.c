@@ -1,47 +1,47 @@
+/* Cuenta las apariciones de un número en un arreglo ordenado: dos búsquedas
+   binarias hallan la primera y la última posición, sin recorrer todo. */
 #include <stdio.h>
 
-int main() {
-    int arr[] = {1, 2, 4, 4, 4, 5, 6};
-    int n = sizeof(arr) / sizeof(arr[0]);
-    int x, left = 0, right = n - 1, first = -1, last = -1, mid;
+/* Al encontrar la clave, sigue buscando hacia el extremo pedido. */
+int buscarExtremo(const int v[], int n, int clave, bool primera) {
+    int inicio = 0;
+    int fin = n - 1;
+    int posicion = -1;
+    while (inicio <= fin) {
+        int medio = inicio + (fin - inicio) / 2;
+        if (v[medio] == clave) {
+            posicion = medio;
+            if (primera) {
+                fin = medio - 1;
+            } else {
+                inicio = medio + 1;
+            }
+        } else if (v[medio] < clave) {
+            inicio = medio + 1;
+        } else {
+            fin = medio - 1;
+        }
+    }
+    return posicion;
+}
+
+int main(void) {
+    const int numeros[] = {1, 2, 4, 4, 4, 5, 6};
+    int n = (int) (sizeof numeros / sizeof numeros[0]);
+    int clave;
 
     printf("Ingrese el número a buscar: ");
-    scanf("%d", &x);
-
-    // Buscar la primera aparición de x
-    left = 0;
-    right = n - 1;
-    while (left <= right) {
-        mid = (left + right) / 2;
-        if (arr[mid] == x) {
-            first = mid;
-            right = mid - 1;
-        } else if (arr[mid] < x) {
-            left = mid + 1;
-        } else {
-            right = mid - 1;
-        }
+    if (scanf("%d", &clave) != 1) {
+        printf("Entrada inválida.\n");
+        return 1;
     }
 
-    // Buscar la última aparición de x
-    left = 0;
-    right = n - 1;
-    while (left <= right) {
-        mid = (left + right) / 2;
-        if (arr[mid] == x) {
-            last = mid;
-            left = mid + 1;
-        } else if (arr[mid] < x) {
-            left = mid + 1;
-        } else {
-            right = mid - 1;
-        }
-    }
-
-    if (first == -1) {
-        printf("El número %d no aparece en el arreglo.\n", x);
+    int primera = buscarExtremo(numeros, n, clave, true);
+    if (primera == -1) {
+        printf("El número %d no aparece en el arreglo.\n", clave);
     } else {
-        printf("El número %d aparece %d veces.\n", x, last - first + 1);
+        int ultima = buscarExtremo(numeros, n, clave, false);
+        printf("El número %d aparece %d veces.\n", clave, ultima - primera + 1);
     }
 
     return 0;

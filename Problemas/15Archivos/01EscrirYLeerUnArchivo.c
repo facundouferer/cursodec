@@ -1,33 +1,40 @@
+// Guarda un número en un archivo de texto y lo vuelve a leer.
 #include <stdio.h>
 
-int main() {
-    FILE *archivo;
-    int numero;
+int main(void) {
+    const char *ruta = "numero.txt";
+    int numero = 0;
 
-    // Pedir al usuario un número
     printf("Introduce un número entero: ");
-    scanf("%d", &numero);
-
-    // Escribir el número en el archivo
-    archivo = fopen("numero.txt", "w");
-    if (archivo == NULL) {
-        printf("Error al abrir el archivo para escritura.\n");
+    if (scanf("%d", &numero) != 1) {
+        printf("Entrada inválida.\n");
         return 1;
     }
-    fprintf(archivo, "%d", numero);
-    fclose(archivo);
 
-    // Leer el número desde el archivo
-    archivo = fopen("numero.txt", "r");
+    FILE *archivo = fopen(ruta, "w");
     if (archivo == NULL) {
-        printf("Error al abrir el archivo para lectura.\n");
+        perror(ruta);
         return 1;
     }
-    fscanf(archivo, "%d", &numero);
+    bool escrito = fprintf(archivo, "%d\n", numero) >= 0;
+    if (fclose(archivo) == EOF || !escrito) {
+        fprintf(stderr, "%s: error al escribir\n", ruta);
+        return 1;
+    }
+
+    archivo = fopen(ruta, "r");
+    if (archivo == NULL) {
+        perror(ruta);
+        return 1;
+    }
+    int leido = 0;
+    bool correcto = fscanf(archivo, "%d", &leido) == 1;
     fclose(archivo);
+    if (!correcto) {
+        fprintf(stderr, "%s: no se pudo leer el número\n", ruta);
+        return 1;
+    }
 
-    // Mostrar el número leído
-    printf("El número leído del archivo es: %d\n", numero);
-
+    printf("El número leído del archivo es: %d\n", leido);
     return 0;
 }

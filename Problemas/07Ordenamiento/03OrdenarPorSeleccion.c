@@ -1,32 +1,42 @@
+/* Lee 10 números y los ordena de mayor a menor por selección: en cada paso
+   busca el mayor de la parte desordenada y lo lleva a su posición. */
 #include <stdio.h>
 
-int main() {
-    int numeros[10];
-    int i, j, max_idx, temp;
+#define CANTIDAD 10
 
-    // Leer 10 números
-    printf("Ingrese 10 numeros:\n");
-    for(i = 0; i < 10; i++) {
-        scanf("%d", &numeros[i]);
-    }
+void intercambiar(int v[], int i, int j) {
+    int aux = v[i];
+    v[i] = v[j];
+    v[j] = aux;
+}
 
-    // Ordenar por selección de mayor a menor
-    for(i = 0; i < 9; i++) {
-        max_idx = i;
-        for(j = i + 1; j < 10; j++) {
-            if(numeros[j] > numeros[max_idx]) {
-                max_idx = j;
+void ordenarSeleccionDescendente(int v[], int n) {
+    for (int i = 0; i < n - 1; i++) {
+        int mayor = i;
+        for (int j = i + 1; j < n; j++) {
+            if (v[j] > v[mayor]) {
+                mayor = j;
             }
         }
-        // Intercambiar
-        temp = numeros[i];
-        numeros[i] = numeros[max_idx];
-        numeros[max_idx] = temp;
+        intercambiar(v, i, mayor);
+    }
+}
+
+int main(void) {
+    int numeros[CANTIDAD];
+
+    printf("Ingrese %d números:\n", CANTIDAD);
+    for (int i = 0; i < CANTIDAD; i++) {
+        if (scanf("%d", &numeros[i]) != 1) {
+            printf("Entrada inválida.\n");
+            return 1;
+        }
     }
 
-    // Mostrar el arreglo ordenado
-    printf("Numeros ordenados de mayor a menor:\n");
-    for(i = 0; i < 10; i++) {
+    ordenarSeleccionDescendente(numeros, CANTIDAD);
+
+    printf("Números ordenados de mayor a menor:\n");
+    for (int i = 0; i < CANTIDAD; i++) {
         printf("%d ", numeros[i]);
     }
     printf("\n");

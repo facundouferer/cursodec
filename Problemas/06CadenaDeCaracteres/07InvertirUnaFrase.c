@@ -1,32 +1,30 @@
 /**
  * Invertir una Frase
-Pedí una frase y mostrar la frase invertida. 
-Por ejemplo, si el usuario ingresa "Hola mundo", 
+Pide una frase y muestra la frase invertida.
+Por ejemplo, si el usuario ingresa "Hola mundo",
 el programa debe mostrar "odnum aloH".
 
  */
+#include <stddef.h>
 #include <stdio.h>
 #include <string.h>
 
-#define MAX_LEN 100
+#define CAPACIDAD 100
 
-int main() {
-    char frase[MAX_LEN];
-    int longitud, i;
+int main(void) {
+    char frase[CAPACIDAD];
 
     printf("Ingrese una frase: ");
-    fgets(frase, MAX_LEN, stdin);
-
-    // Eliminar el salto de línea al final si existe
-    longitud = strlen(frase);
-    if (frase[longitud - 1] == '\n') {
-        frase[longitud - 1] = '\0';
-        longitud--;
+    if (fgets(frase, sizeof frase, stdin) == NULL) {
+        printf("No se pudo leer la frase.\n");
+        return 1;
     }
+    frase[strcspn(frase, "\n")] = '\0';
 
+    /* Se invierten bytes: las letras con tilde (UTF-8) no se muestran bien. */
     printf("Frase invertida: ");
-    for (i = longitud - 1; i >= 0; i--) {
-        putchar(frase[i]);
+    for (size_t i = strlen(frase); i > 0; i--) {
+        putchar(frase[i - 1]);
     }
     printf("\n");
 
