@@ -1,37 +1,52 @@
+// Guarda nombres ingresados por teclado en un archivo y después los lee.
+// Cada lectura se comprueba y se limita a la capacidad del arreglo.
 #include <stdio.h>
+#include <stdlib.h>
 
-int main() {
-    FILE *archivo;
-    char nombre[50];
+enum { CANTIDAD_NOMBRES = 3, LARGO_NOMBRE = 50 };
 
-    // Escribir nombres
-    archivo = fopen("../nombres.txt", "w");
+int main(void) {
+    const char *ruta = "nombres.txt";
+    char nombre[LARGO_NOMBRE];
+
+    FILE *archivo = fopen(ruta, "w");
     if (archivo == NULL) {
-        printf("No se pudo abrir el archivo.\n");
-        return 1;
+        perror(ruta);
+        return EXIT_FAILURE;
     }
 
-    printf("Ingrese 3 nombres:\n");
-    for (int i = 0; i < 3; i++) {
+    printf("Ingrese %d nombres:\n", CANTIDAD_NOMBRES);
+    for (int i = 0; i < CANTIDAD_NOMBRES; i++) {
         printf("Nombre %d: ", i + 1);
-        scanf("%s", nombre);
-        fprintf(archivo, "%s\n", nombre);
+        if (scanf("%49s", nombre) != 1) { // 49 = LARGO_NOMBRE - 1
+            fprintf(stderr, "No se pudo leer el nombre.\n");
+            fclose(archivo);
+            return EXIT_FAILURE;
+        }
+        if (fprintf(archivo, "%s\n", nombre) < 0) {
+            fprintf(stderr, "%s: error al escribir\n", ruta);
+            fclose(archivo);
+            return EXIT_FAILURE;
+        }
     }
 
-    fclose(archivo);
+    if (fclose(archivo) == EOF) {
+        perror(ruta);
+        return EXIT_FAILURE;
+    }
 
-    // Leer nombres
-    archivo = fopen("../nombres.txt", "r");
+    archivo = fopen(ruta, "r");
     if (archivo == NULL) {
-        printf("No se pudo abrir el archivo para leer.\n");
-        return 1;
+        perror(ruta);
+        return EXIT_FAILURE;
     }
 
     printf("\nNombres guardados en el archivo:\n");
-    while (fgets(nombre, sizeof(nombre), archivo)) {
+    while (fgets(nombre, sizeof nombre, archivo) != NULL) {
         printf("%s", nombre);
     }
 
+    int estado = ferror(archivo) ? EXIT_FAILURE : EXIT_SUCCESS;
     fclose(archivo);
-    return 0;
+    return estado;
 }

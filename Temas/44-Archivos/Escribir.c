@@ -1,21 +1,29 @@
-//ESCRIBIR ARCHIVOS 
+// Escribir un archivo de texto: abrir con "w", escribir con fprintf y fputs,
+// y comprobar cada operación, incluido fclose (vacía el búfer al disco).
 #include <stdio.h>
+#include <stdlib.h>
 
-int main() {
-    FILE *archivo = fopen("saludo.txt", "w"); // Abrir en modo escritura
+int main(void) {
+    const char *ruta = "saludo.txt";
+    FILE *archivo = fopen(ruta, "w"); // "w" crea el archivo o borra su contenido
 
     if (archivo == NULL) {
-        printf("No se pudo abrir el archivo.\n");
-        return 1;
+        perror(ruta);
+        return EXIT_FAILURE;
     }
 
-    fprintf(archivo, "Hola mundo!\n");
-    fprintf(archivo, "Este texto fue escrito desde un programa en C.\n");
+    bool ok = fprintf(archivo, "¡Hola, mundo!\n") >= 0
+              && fputs("Este texto fue escrito desde un programa en C.\n", archivo) != EOF;
 
-    fclose(archivo); // ¡IMPORTANTE! Siempre cerrar el archivo
-    printf("Texto escrito correctamente en el archivo.\n");
+    // Los últimos datos se escriben recién al cerrar: un disco lleno puede aparecer aquí.
+    if (fclose(archivo) == EOF) {
+        ok = false;
+    }
+    if (!ok) {
+        fprintf(stderr, "%s: error al escribir\n", ruta);
+        return EXIT_FAILURE;
+    }
 
-    return 0;
+    printf("Texto escrito correctamente en %s.\n", ruta);
+    return EXIT_SUCCESS;
 }
-
-
