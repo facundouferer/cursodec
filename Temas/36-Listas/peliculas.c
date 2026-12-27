@@ -1,225 +1,218 @@
+// Catálogo de películas en una lista enlazada con menú: agregar, mostrar,
+// eliminar, buscar y modificar por nombre.
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
-struct Pelicula
-{
-  char nombre[100];
-  int anio;
-  struct Pelicula *siguiente;
+enum { LARGO_NOMBRE = 100, LARGO_LINEA = 64 };
+enum Opcion { SALIR, AGREGAR_INICIO, MOSTRAR, ELIMINAR, AGREGAR_FINAL, BUSCAR, MODIFICAR };
+
+struct Pelicula {
+    char nombre[LARGO_NOMBRE];
+    int anio;
+    struct Pelicula *siguiente;
 };
 
-void mosrtarMenu();
-void insertarAlInicio(struct Pelicula **cabeza, const char *nombre, int anio);
-void insertarAlFinal(struct Pelicula **cabeza, const char *nombre, int anio);
-void mostrarLista(struct Pelicula *nodo);
+void mostrarMenu(void);
+bool insertarAlInicio(struct Pelicula **cabeza, const char *nombre, int anio);
+bool insertarAlFinal(struct Pelicula **cabeza, const char *nombre, int anio);
+void mostrarLista(const struct Pelicula *nodo);
 void eliminarNodo(struct Pelicula **cabeza, const char *nombre);
-void buscarNodo(struct Pelicula **cabeza, const char *nombre);
-void modificarNodo(struct Pelicula **cabeza, const char *nombre, const char *nuevoNombre, int nuevoAnio);
+struct Pelicula *buscarNodo(struct Pelicula *cabeza, const char *nombre);
+void destruirLista(struct Pelicula **cabeza);
+bool leerLinea(const char *mensaje, char *destino, size_t tamanio);
+bool leerEntero(const char *mensaje, int *valor);
 
-int main()
-{
-  struct Pelicula *lista = NULL;
-  int opcion;
-  do
-  {
-    mosrtarMenu();
-    printf("Seleccione una opción: ");
-    scanf("%d", &opcion);
-    getchar(); // Limpiar el buffer de entrada
+int main(void) {
+    struct Pelicula *lista = NULL;
+    int opcion = SALIR;
 
-    switch (opcion)
-    {
-    case 1:
-      printf("Ingrese el nombre de la película: ");
-      char nombreNueva[100];
-      fgets(nombreNueva, sizeof(nombreNueva), stdin);
-      nombreNueva[strcspn(nombreNueva, "\n")] = '\0'; // Eliminar el salto de línea
+    do {
+        mostrarMenu();
+        if (!leerEntero("Seleccione una opción: ", &opcion)) {
+            break;
+        }
 
-      printf("Ingrese el año de la película: ");
-      int anio;
-      scanf("%d", &anio);
-      getchar(); // Limpiar el buffer de entrada
+        char nombre[LARGO_NOMBRE];
+        char nuevoNombre[LARGO_NOMBRE];
+        int anio;
+        bool sinMemoria = false;
 
-      insertarAlInicio(&lista, nombreNueva, anio);
-      break;
+        switch (opcion) {
+            case AGREGAR_INICIO:
+            case AGREGAR_FINAL:
+                if (leerLinea("Ingrese el nombre de la película: ", nombre, sizeof nombre) &&
+                    leerEntero("Ingrese el año de la película: ", &anio)) {
+                    sinMemoria = opcion == AGREGAR_INICIO
+                                     ? !insertarAlInicio(&lista, nombre, anio)
+                                     : !insertarAlFinal(&lista, nombre, anio);
+                }
+                break;
 
-    case 2:
-      printf("PELICULAS:\n");
-      mostrarLista(lista);
-      break;
+            case MOSTRAR:
+                printf("PELÍCULAS:\n");
+                mostrarLista(lista);
+                break;
 
-    case 3:
-      printf("Ingrese el nombre de la película a eliminar: ");
-      char nombreEliminar[100];
-      fgets(nombreEliminar, sizeof(nombreEliminar), stdin);
-      nombreEliminar[strcspn(nombreEliminar, "\n")] = '\0'; // Eliminar el salto de línea
-      eliminarNodo(&lista, nombreEliminar);
-      break;
+            case ELIMINAR:
+                if (leerLinea("Ingrese el nombre de la película a eliminar: ", nombre, sizeof nombre)) {
+                    eliminarNodo(&lista, nombre);
+                }
+                break;
 
-    case 4:
-      printf("Ingrese el nombre de la película: ");
-      char nombreNuevaFinal[100];
-      fgets(nombreNuevaFinal, sizeof(nombreNuevaFinal), stdin);
-      nombreNuevaFinal[strcspn(nombreNuevaFinal, "\n")] = '\0';
-      printf("Ingrese el año de la película: ");
-      int anioFinal;
-      scanf("%d", &anioFinal);
-      getchar();
-      insertarAlFinal(&lista, nombreNuevaFinal, anioFinal);
-      break;
+            case BUSCAR:
+                if (leerLinea("Ingrese el nombre de la película a buscar: ", nombre, sizeof nombre)) {
+                    const struct Pelicula *hallada = buscarNodo(lista, nombre);
+                    if (hallada != NULL) {
+                        printf("Película encontrada: %s (%d)\n", hallada->nombre, hallada->anio);
+                    } else {
+                        printf("Película no encontrada: %s\n", nombre);
+                    }
+                }
+                break;
 
-    case 5:
-      printf("Ingrese el nombre de la película a buscar: ");
-      char nombreBuscar[100];
-      fgets(nombreBuscar, sizeof(nombreBuscar), stdin);
-      nombreBuscar[strcspn(nombreBuscar, "\n")] = '\0';
-      buscarNodo(&lista, nombreBuscar);
-      break;
+            case MODIFICAR:
+                if (leerLinea("Ingrese el nombre de la película a modificar: ", nombre, sizeof nombre)) {
+                    struct Pelicula *hallada = buscarNodo(lista, nombre);
+                    if (hallada == NULL) {
+                        printf("Película no encontrada: %s\n", nombre);
+                    } else if (leerLinea("Ingrese el nuevo nombre de la película: ", nuevoNombre,
+                                         sizeof nuevoNombre) &&
+                               leerEntero("Ingrese el nuevo año de la película: ", &anio)) {
+                        snprintf(hallada->nombre, sizeof hallada->nombre, "%s", nuevoNombre);
+                        hallada->anio = anio;
+                        printf("Película modificada: %s (%d)\n", hallada->nombre, hallada->anio);
+                    }
+                }
+                break;
 
-    case 6:
-      printf("Ingrese el nombre de la película a modificar: ");
-      char nombreModificar[100];
-      fgets(nombreModificar, sizeof(nombreModificar), stdin);
-      nombreModificar[strcspn(nombreModificar, "\n")] = '\0';
+            case SALIR:
+                printf("Saliendo...\n");
+                break;
 
-      printf("Ingrese el nuevo nombre de la película: ");
-      char nuevoNombre[100];
-      fgets(nuevoNombre, sizeof(nuevoNombre), stdin);
-      nuevoNombre[strcspn(nuevoNombre, "\n")] = '\0';
+            default:
+                printf("Opción no válida. Intente nuevamente.\n");
+        }
+        if (sinMemoria) {
+            fprintf(stderr, "Sin memoria\n");
+            destruirLista(&lista);
+            return 1;
+        }
+    } while (opcion != SALIR);
 
-      printf("Ingrese el nuevo año de la película: ");
-      int nuevoAnio;
-      scanf("%d", &nuevoAnio);
-      getchar();
-      modificarNodo(&lista, nombreModificar, nuevoNombre, nuevoAnio);
-      break;
+    destruirLista(&lista);
+    return 0;
+}
 
-    case 0:
-      printf("Saliendo...\n");
-      break;
-
-    default:
-      printf("Opción no válida. Intente nuevamente.\n");
+static struct Pelicula *crearPelicula(const char *nombre, int anio) {
+    struct Pelicula *nueva = malloc(sizeof *nueva);
+    if (nueva == NULL) {
+        return NULL;
     }
-  } while (opcion != 0);
-
-  return 0;
+    snprintf(nueva->nombre, sizeof nueva->nombre, "%s", nombre);
+    nueva->anio = anio;
+    nueva->siguiente = NULL;
+    return nueva;
 }
 
-void insertarAlInicio(struct Pelicula **cabeza, const char *nombre, int anio)
-{
-  struct Pelicula *nuevoNodo = (struct Pelicula *)malloc(sizeof(struct Pelicula));
-  strcpy(nuevoNodo->nombre, nombre);
-  nuevoNodo->anio = anio;
-  nuevoNodo->siguiente = *cabeza;
-  *cabeza = nuevoNodo;
+bool insertarAlInicio(struct Pelicula **cabeza, const char *nombre, int anio) {
+    struct Pelicula *nueva = crearPelicula(nombre, anio);
+    if (nueva == NULL) {
+        return false;
+    }
+    nueva->siguiente = *cabeza;
+    *cabeza = nueva;
+    return true;
 }
 
-void insertarAlFinal(struct Pelicula **cabeza, const char *nombre, int anio)
-{
-  struct Pelicula *nuevoNodo = (struct Pelicula *)malloc(sizeof(struct Pelicula));
-  strcpy(nuevoNodo->nombre, nombre);
-  nuevoNodo->anio = anio;
-  nuevoNodo->siguiente = NULL;
-
-  if (*cabeza == NULL)
-  {
-    *cabeza = nuevoNodo;
-    return;
-  }
-
-  struct Pelicula *temp = *cabeza;
-  while (temp->siguiente != NULL)
-  {
-    temp = temp->siguiente;
-  }
-  temp->siguiente = nuevoNodo;
+bool insertarAlFinal(struct Pelicula **cabeza, const char *nombre, int anio) {
+    struct Pelicula *nueva = crearPelicula(nombre, anio);
+    if (nueva == NULL) {
+        return false;
+    }
+    struct Pelicula **enlace = cabeza;
+    while (*enlace != NULL) {
+        enlace = &(*enlace)->siguiente;
+    }
+    *enlace = nueva;
+    return true;
 }
 
-void mostrarLista(struct Pelicula *nodo)
-{
-  while (nodo != NULL)
-  {
-    printf("%s (%d) \n", nodo->nombre, nodo->anio);
-    nodo = nodo->siguiente;
-  }
-  printf("\n");
+void mostrarLista(const struct Pelicula *nodo) {
+    while (nodo != NULL) {
+        printf("%s (%d)\n", nodo->nombre, nodo->anio);
+        nodo = nodo->siguiente;
+    }
+    printf("\n");
 }
 
-void buscarNodo(struct Pelicula **cabeza, const char *nombre)
-{
-  struct Pelicula *temp = *cabeza;
-
-  while (temp != NULL && strcmp(temp->nombre, nombre) != 0)
-  {
-    temp = temp->siguiente;
-  }
-
-  if (temp != NULL)
-  {
-    printf("Pelicula encontrada: %s (%d)\n", temp->nombre, temp->anio);
-  }
-  else
-  {
-    printf("Pelicula no encontrada: %s\n", nombre);
-  }
+struct Pelicula *buscarNodo(struct Pelicula *cabeza, const char *nombre) {
+    while (cabeza != NULL && strcmp(cabeza->nombre, nombre) != 0) {
+        cabeza = cabeza->siguiente;
+    }
+    return cabeza;
 }
 
-void modificarNodo(struct Pelicula **cabeza, const char *nombre, const char *nuevoNombre, int nuevoAnio)
-{
-  struct Pelicula *temp = *cabeza;
-
-  while (temp != NULL && strcmp(temp->nombre, nombre) != 0) // strcmp devuelve 0 si las cadenas son iguales
-  {
-    temp = temp->siguiente; // Avanzar al siguiente nodo
-  }
-
-  if (temp == NULL)
-    return; // No se encontró la película
-
-  strcpy(temp->nombre, nuevoNombre);
-  temp->anio = nuevoAnio;
-
-  printf("Pelicula modificada: %s (%d)\n", temp->nombre, temp->anio);
+void eliminarNodo(struct Pelicula **cabeza, const char *nombre) {
+    struct Pelicula **enlace = cabeza;
+    while (*enlace != NULL && strcmp((*enlace)->nombre, nombre) != 0) {
+        enlace = &(*enlace)->siguiente;
+    }
+    if (*enlace == NULL) {
+        printf("Película no encontrada: %s\n", nombre);
+        return;
+    }
+    struct Pelicula *victima = *enlace;
+    *enlace = victima->siguiente;
+    free(victima);
+    printf("Película eliminada: %s\n", nombre);
 }
 
-void eliminarNodo(struct Pelicula **cabeza, const char *nombre)
-{
-  struct Pelicula *temp = *cabeza;
-  struct Pelicula *anterior = NULL;
-
-  while (temp != NULL && strcmp(temp->nombre, nombre) != 0) // strcmp devuelve 0 si las cadenas son iguales
-  {
-    anterior = temp;        // Guardar el nodo anterior
-    temp = temp->siguiente; // Avanzar al siguiente nodo
-  }
-
-  if (temp == NULL)
-    return; // No se encontró la película
-
-  if (anterior == NULL) // La película a eliminar es la cabeza de la lista
-  {
-    *cabeza = temp->siguiente;
-  }
-  else // La película a eliminar está en medio o al final de la lista
-  {
-    anterior->siguiente = temp->siguiente;
-  }
-
-  free(temp); // Liberar la memoria del nodo eliminado
+void destruirLista(struct Pelicula **cabeza) {
+    while (*cabeza != NULL) {
+        struct Pelicula *siguiente = (*cabeza)->siguiente;
+        free(*cabeza);
+        *cabeza = siguiente;
+    }
 }
 
-void mosrtarMenu()
-{
-  printf("\n");
-  printf(" -------------- MENU -------------\n");
-  printf("| 1. Agregar película al Inicio   |\n");
-  printf("| 2. Mostrar películas            |\n");
-  printf("| 3. Eliminar película            |\n");
-  printf("| 4. Agregar película al Final    |\n");
-  printf("| 5. Buscar película              |\n");
-  printf("| 6. Modificar película           |\n");
-  printf("| 0. Salir                        |\n");
-  printf(" ---------------------------------\n");
+bool leerLinea(const char *mensaje, char *destino, size_t tamanio) {
+    printf("%s", mensaje);
+    if (fgets(destino, (int)tamanio, stdin) == NULL) {
+        return false;
+    }
+    char *salto = strchr(destino, '\n');
+    if (salto != NULL) {
+        *salto = '\0';
+    } else {
+        int c;
+        while ((c = getchar()) != '\n' && c != EOF) {
+        }
+    }
+    return true;
+}
+
+bool leerEntero(const char *mensaje, int *valor) {
+    char linea[LARGO_LINEA];
+    while (leerLinea(mensaje, linea, sizeof linea)) {
+        char sobrante;
+        if (sscanf(linea, "%d %c", valor, &sobrante) == 1) {
+            return true;
+        }
+        printf("Entrada no válida: se espera un número entero.\n");
+    }
+    return false;
+}
+
+void mostrarMenu(void) {
+    printf("\n");
+    printf(" -------------- MENÚ -------------\n");
+    printf("| 1. Agregar película al inicio   |\n");
+    printf("| 2. Mostrar películas            |\n");
+    printf("| 3. Eliminar película            |\n");
+    printf("| 4. Agregar película al final    |\n");
+    printf("| 5. Buscar película              |\n");
+    printf("| 6. Modificar película           |\n");
+    printf("| 0. Salir                        |\n");
+    printf(" ---------------------------------\n");
 }

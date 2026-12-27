@@ -1,56 +1,71 @@
+// Crea nodos y los agrega al final de una lista enlazada simple.
+// Sin puntero al último hay que recorrer toda la lista: O(n).
 #include <stdio.h>
 #include <stdlib.h>
 
-struct Nodo
-{
+struct Nodo {
     int dato;
     struct Nodo *siguiente;
 };
 
-void insertarAlFinal(struct Nodo **cabeza, int valor)
-{
-    struct Nodo *nuevoNodo = (struct Nodo *)malloc(sizeof(struct Nodo)); // Creamos el nuevo nodo
-    nuevoNodo->dato = valor;                                             // Asignamos el valor
-    nuevoNodo->siguiente = NULL;                                         // Como será el último, su siguiente es NULL
-    if (*cabeza == NULL)
-    {
-        // Si la lista está vacía, el nuevo nodo es la cabeza
+// Devuelve NULL si no hay memoria.
+struct Nodo *crearNodo(int valor) {
+    struct Nodo *nodo = malloc(sizeof *nodo);
+    if (nodo == NULL) {
+        return NULL;
+    }
+    nodo->dato = valor;
+    nodo->siguiente = NULL;
+    return nodo;
+}
+
+bool insertarAlFinal(struct Nodo **cabeza, int valor) {
+    struct Nodo *nuevoNodo = crearNodo(valor);
+    if (nuevoNodo == NULL) {
+        return false;
+    }
+    if (*cabeza == NULL) {
         *cabeza = nuevoNodo;
-        return;
+        return true;
     }
-
-    // Si la lista no está vacía, buscamos el último nodo
     struct Nodo *temp = *cabeza;
-    while (temp->siguiente != NULL)
-    {
-        temp = temp->siguiente; // Avanzamos al siguiente nodo
+    while (temp->siguiente != NULL) {
+        temp = temp->siguiente;
     }
-    temp->siguiente = nuevoNodo; // Enlazamos el último nodo con el nuevo
+    temp->siguiente = nuevoNodo;
+    return true;
 }
 
-void mostrarLista(struct Nodo *nodo)
-{
-    while (nodo != NULL)
-    {
-        printf("%d -> ", nodo->dato); // Mostramos el valor del nodo
-        nodo = nodo->siguiente;       // Avanzamos al siguiente nodo
+void mostrarLista(const struct Nodo *nodo) {
+    while (nodo != NULL) {
+        printf("%d -> ", nodo->dato);
+        nodo = nodo->siguiente;
     }
-    printf("NULL\n"); // Indicamos el final de la lista
+    printf("NULL\n");
 }
 
-// Función principal del programa
-int main()
-{
-    struct Nodo *lista = NULL; // Creamos una lista vacía
+void destruirLista(struct Nodo **cabeza) {
+    while (*cabeza != NULL) {
+        struct Nodo *siguiente = (*cabeza)->siguiente;
+        free(*cabeza);
+        *cabeza = siguiente;
+    }
+}
 
-    // Insertamos nodos al final
-    insertarAlFinal(&lista, 30); // Lista: 20 -> 10 -> 30
-    insertarAlFinal(&lista, 40); // Lista: 20 -> 10 -> 30 -> 40
-    insertarAlFinal(&lista, 50);
-    insertarAlFinal(&lista, 60);
+int main(void) {
+    struct Nodo *lista = NULL;
+
+    for (int valor = 30; valor <= 60; valor += 10) {
+        if (!insertarAlFinal(&lista, valor)) {
+            fprintf(stderr, "Sin memoria\n");
+            destruirLista(&lista);
+            return 1;
+        }
+    }
 
     printf("Lista actual:\n");
-    mostrarLista(lista); // Muestra la lista completa
+    mostrarLista(lista);  // 30 -> 40 -> 50 -> 60 -> NULL
 
-    return 0; // Fin del programa
+    destruirLista(&lista);
+    return 0;
 }

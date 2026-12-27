@@ -1,66 +1,75 @@
+// Árbol genealógico: un árbol binario (no de búsqueda) donde cada persona tiene hasta dos hijos.
+// Se muestra en preorden, con sangría según el nivel, y se libera en postorden.
 #include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
 
-// Estructura del nodo del árbol
+enum { LARGO_NOMBRE = 50, FAMILIA = 7 };
+
 struct Persona {
-    char nombre[50];
-    struct Persona* hijoIzquierdo;
-    struct Persona* hijoDerecho;
+    char nombre[LARGO_NOMBRE];
+    struct Persona *hijoIzquierdo;
+    struct Persona *hijoDerecho;
 };
 
-// Función para crear una nueva persona
-struct Persona* crearPersona(const char* nombre) {
-    struct Persona* nueva = (struct Persona*)malloc(sizeof(struct Persona));
-    strcpy(nueva->nombre, nombre);
+struct Persona *crearPersona(const char *nombre) {
+    struct Persona *nueva = malloc(sizeof *nueva);
+    if (nueva == NULL) {
+        return NULL;
+    }
+    snprintf(nueva->nombre, sizeof nueva->nombre, "%s", nombre);
     nueva->hijoIzquierdo = NULL;
     nueva->hijoDerecho = NULL;
     return nueva;
 }
 
-// Función para agregar hijos a una persona
-void agregarHijos(struct Persona* padre, struct Persona* hijo1, struct Persona* hijo2) {
+void agregarHijos(struct Persona *padre, struct Persona *hijo1, struct Persona *hijo2) {
     padre->hijoIzquierdo = hijo1;
     padre->hijoDerecho = hijo2;
 }
 
-// Función recursiva para imprimir el árbol (descendencia)
-void imprimirArbol(struct Persona* raiz, int nivel) {
-    if (raiz == NULL) return;
-
-    // Imprimir espacios para mostrar jerarquía
+void imprimirArbol(const struct Persona *raiz, int nivel) {
+    if (raiz == NULL) {
+        return;
+    }
     for (int i = 0; i < nivel; i++) {
         printf("    ");
     }
-
-    // Mostrar el nombre de la persona
     printf("└─ %s\n", raiz->nombre);
-
-    // Llamadas recursivas para los hijos
     imprimirArbol(raiz->hijoIzquierdo, nivel + 1);
     imprimirArbol(raiz->hijoDerecho, nivel + 1);
 }
 
-int main() {
-    // Crear árbol de descendencia
-    struct Persona* abuelo = crearPersona("Juan");
+void destruirArbol(struct Persona *raiz) {
+    if (raiz != NULL) {
+        destruirArbol(raiz->hijoIzquierdo);
+        destruirArbol(raiz->hijoDerecho);
+        free(raiz);
+    }
+}
 
-    struct Persona* hijo1 = crearPersona("Carlos");
-    struct Persona* hijo2 = crearPersona("Ana");
+int main(void) {
+    const char *nombres[FAMILIA] = {"Juan", "Carlos", "Ana", "Lautaro", "Micaela", "Pedro", "Sofía"};
+    struct Persona *familia[FAMILIA];
 
-    struct Persona* nieto1 = crearPersona("Lautaro");
-    struct Persona* nieto2 = crearPersona("Micaela");
-    struct Persona* nieto3 = crearPersona("Pedro");
-    struct Persona* nieto4 = crearPersona("Sofia");
+    for (size_t i = 0; i < FAMILIA; i++) {
+        familia[i] = crearPersona(nombres[i]);
+        if (familia[i] == NULL) {
+            fprintf(stderr, "Sin memoria\n");
+            for (size_t j = 0; j < i; j++) {
+                free(familia[j]);
+            }
+            return 1;
+        }
+    }
 
-    // Armar relaciones
-    agregarHijos(abuelo, hijo1, hijo2);
-    agregarHijos(hijo1, nieto1, nieto2);
-    agregarHijos(hijo2, nieto3, nieto4);
+    // Abuelo, sus dos hijos y los cuatro nietos.
+    agregarHijos(familia[0], familia[1], familia[2]);
+    agregarHijos(familia[1], familia[3], familia[4]);
+    agregarHijos(familia[2], familia[5], familia[6]);
 
-    // Imprimir árbol
     printf("Árbol de descendencia:\n");
-    imprimirArbol(abuelo, 0);
+    imprimirArbol(familia[0], 0);
 
+    destruirArbol(familia[0]);
     return 0;
 }

@@ -1,81 +1,90 @@
+// Elimina un nodo por valor de una lista enlazada simple.
+// Se recorre recordando el anterior, se desengancha el nodo y recién después se libera.
 #include <stdio.h>
 #include <stdlib.h>
 
-struct Nodo
-{
+struct Nodo {
     int dato;
     struct Nodo *siguiente;
 };
 
-void insertarAlFinal(struct Nodo **cabeza, int valor)
-{
-    struct Nodo *nuevoNodo = (struct Nodo *)malloc(sizeof(struct Nodo)); 
-    nuevoNodo->dato = valor;                                             
+bool insertarAlFinal(struct Nodo **cabeza, int valor) {
+    struct Nodo *nuevoNodo = malloc(sizeof *nuevoNodo);
+    if (nuevoNodo == NULL) {
+        return false;
+    }
+    nuevoNodo->dato = valor;
     nuevoNodo->siguiente = NULL;
-    if (*cabeza == NULL)
-    {
+    if (*cabeza == NULL) {
         *cabeza = nuevoNodo;
-        return;
+        return true;
     }
-
     struct Nodo *temp = *cabeza;
-    while (temp->siguiente != NULL)
-    {
-        temp = temp->siguiente; 
+    while (temp->siguiente != NULL) {
+        temp = temp->siguiente;
     }
-    temp->siguiente = nuevoNodo; 
+    temp->siguiente = nuevoNodo;
+    return true;
 }
-void eliminarNodo(struct Nodo **cabeza, int valor)
-{
+
+// Devuelve false si el valor no está.
+bool eliminarNodo(struct Nodo **cabeza, int valor) {
     struct Nodo *temp = *cabeza;
     struct Nodo *anterior = NULL;
-    while (temp != NULL && temp->dato != valor) 
-    {
+    while (temp != NULL && temp->dato != valor) {
         anterior = temp;
         temp = temp->siguiente;
     }
-    if (temp == NULL)
-        return; // Si no lo encontramos, salimos
-
-    if (anterior == NULL)
-    {
-        // El nodo a eliminar es el primero
-        *cabeza = temp->siguiente;
+    if (temp == NULL) {
+        return false;
     }
-    else
-    {
-        // Saltamos el nodo a eliminar
+    if (anterior == NULL) {
+        *cabeza = temp->siguiente;  // era el primero
+    } else {
         anterior->siguiente = temp->siguiente;
     }
-
-    free(temp); // Liberamos la memoria del nodo eliminado
+    free(temp);
+    return true;
 }
 
-void mostrarLista(struct Nodo *nodo)
-{
-    while (nodo != NULL)
-    {
-        printf("%d -> ", nodo->dato); 
-        nodo = nodo->siguiente;       
+void mostrarLista(const struct Nodo *nodo) {
+    while (nodo != NULL) {
+        printf("%d -> ", nodo->dato);
+        nodo = nodo->siguiente;
     }
-    printf("NULL\n"); 
+    printf("NULL\n");
 }
 
-int main()
-{
-    struct Nodo *lista = NULL; 
-    
-    insertarAlFinal(&lista, 10);
-    insertarAlFinal(&lista, 20);
-    insertarAlFinal(&lista, 30); 
-    insertarAlFinal(&lista, 40); 
-    insertarAlFinal(&lista, 50);
+void destruirLista(struct Nodo **cabeza) {
+    while (*cabeza != NULL) {
+        struct Nodo *siguiente = (*cabeza)->siguiente;
+        free(*cabeza);
+        *cabeza = siguiente;
+    }
+}
+
+int main(void) {
+    struct Nodo *lista = NULL;
+
+    for (int valor = 10; valor <= 50; valor += 10) {
+        if (!insertarAlFinal(&lista, valor)) {
+            fprintf(stderr, "Sin memoria\n");
+            destruirLista(&lista);
+            return 1;
+        }
+    }
 
     printf("Lista actual:\n");
-    mostrarLista(lista); 
+    mostrarLista(lista);
 
-    eliminarNodo(&lista, 20); 
-    mostrarLista(lista); 
+    eliminarNodo(&lista, 20);  // en el medio
+    mostrarLista(lista);
+    eliminarNodo(&lista, 10);  // en la cabeza
+    mostrarLista(lista);
+    if (!eliminarNodo(&lista, 99)) {
+        printf("El 99 no está en la lista.\n");
+    }
 
-    return 0; 
+    destruirLista(&lista);
+    return 0;
 }

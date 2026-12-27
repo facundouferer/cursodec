@@ -1,45 +1,53 @@
+// Menú interactivo con las operaciones comunes de una lista enlazada:
+// insertar al inicio y al final, eliminar, buscar y mostrar.
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
-// Definición de la estructura de un nodo
+enum { LARGO_LINEA = 64 };
+enum Opcion { INSERTAR_INICIO = 1, INSERTAR_FINAL, ELIMINAR, BUSCAR, MOSTRAR, SALIR };
+
 typedef struct Nodo {
     int dato;
-    struct Nodo* siguiente;
+    struct Nodo *siguiente;
 } Nodo;
 
-// Función para crear un nuevo nodo
-Nodo* crearNodo(int dato) {
-    Nodo* nuevoNodo = (Nodo*)malloc(sizeof(Nodo));
+Nodo *crearNodo(int dato) {
+    Nodo *nuevoNodo = malloc(sizeof *nuevoNodo);
+    if (nuevoNodo == NULL) {
+        return NULL;
+    }
     nuevoNodo->dato = dato;
     nuevoNodo->siguiente = NULL;
     return nuevoNodo;
 }
 
-// Función para insertar un nodo al inicio de la lista
-void insertarInicio(Nodo** cabeza, int dato) {
-    Nodo* nuevoNodo = crearNodo(dato);
+bool insertarInicio(Nodo **cabeza, int dato) {
+    Nodo *nuevoNodo = crearNodo(dato);
+    if (nuevoNodo == NULL) {
+        return false;
+    }
     nuevoNodo->siguiente = *cabeza;
     *cabeza = nuevoNodo;
+    return true;
 }
 
-// Función para insertar un nodo al final de la lista
-void insertarFinal(Nodo** cabeza, int dato) {
-    Nodo* nuevoNodo = crearNodo(dato);
-    if (*cabeza == NULL) {
-        *cabeza = nuevoNodo;
-        return;
+bool insertarFinal(Nodo **cabeza, int dato) {
+    Nodo *nuevoNodo = crearNodo(dato);
+    if (nuevoNodo == NULL) {
+        return false;
     }
-    Nodo* temp = *cabeza;
-    while (temp->siguiente != NULL) {
-        temp = temp->siguiente;
+    Nodo **enlace = cabeza;
+    while (*enlace != NULL) {
+        enlace = &(*enlace)->siguiente;
     }
-    temp->siguiente = nuevoNodo;
+    *enlace = nuevoNodo;
+    return true;
 }
 
-// Función para eliminar un nodo con un valor específico
-void eliminarNodo(Nodo** cabeza, int valor) {
-    Nodo* temp = *cabeza;
-    Nodo* anterior = NULL;
+void eliminarNodo(Nodo **cabeza, int valor) {
+    Nodo *temp = *cabeza;
+    Nodo *anterior = NULL;
     while (temp != NULL && temp->dato != valor) {
         anterior = temp;
         temp = temp->siguiente;
@@ -57,38 +65,61 @@ void eliminarNodo(Nodo** cabeza, int valor) {
     printf("Nodo con valor %d eliminado.\n", valor);
 }
 
-// Función para buscar un valor en la lista
-void buscarValor(Nodo* cabeza, int valor) {
-    Nodo* temp = cabeza;
-    while (temp != NULL) {
+void buscarValor(const Nodo *cabeza, int valor) {
+    for (const Nodo *temp = cabeza; temp != NULL; temp = temp->siguiente) {
         if (temp->dato == valor) {
             printf("Valor %d encontrado en la lista.\n", valor);
             return;
         }
-        temp = temp->siguiente;
     }
     printf("Valor %d no encontrado en la lista.\n", valor);
 }
 
-// Función para mostrar todos los valores de la lista
-void mostrarValores(Nodo* cabeza) {
-    Nodo* temp = cabeza;
-    if (temp == NULL) {
+void mostrarValores(const Nodo *cabeza) {
+    if (cabeza == NULL) {
         printf("La lista está vacía.\n");
         return;
     }
     printf("Valores en la lista: ");
-    while (temp != NULL) {
+    for (const Nodo *temp = cabeza; temp != NULL; temp = temp->siguiente) {
         printf("%d ", temp->dato);
-        temp = temp->siguiente;
     }
     printf("\n");
 }
 
-// Función principal
-int main() {
-    Nodo* lista = NULL;
-    int opcion, valor;
+void destruirLista(Nodo **cabeza) {
+    while (*cabeza != NULL) {
+        Nodo *siguiente = (*cabeza)->siguiente;
+        free(*cabeza);
+        *cabeza = siguiente;
+    }
+}
+
+// Pide un entero hasta que la línea sea válida; false si se termina la entrada.
+bool leerEntero(const char *mensaje, int *valor) {
+    char linea[LARGO_LINEA];
+    for (;;) {
+        printf("%s", mensaje);
+        if (fgets(linea, sizeof linea, stdin) == NULL) {
+            return false;
+        }
+        if (strchr(linea, '\n') == NULL) {
+            int c;
+            while ((c = getchar()) != '\n' && c != EOF) {
+            }
+        }
+        char sobrante;
+        if (sscanf(linea, "%d %c", valor, &sobrante) == 1) {
+            return true;
+        }
+        printf("Entrada no válida: se espera un número entero.\n");
+    }
+}
+
+int main(void) {
+    Nodo *lista = NULL;
+    int opcion = 0;
+    int valor = 0;
 
     do {
         printf("\nOperaciones con Listas:\n");
@@ -98,40 +129,48 @@ int main() {
         printf("4. Buscar un valor\n");
         printf("5. Mostrar todos los valores\n");
         printf("6. Salir\n");
-        printf("Seleccione una opción: ");
-        scanf("%d", &opcion);
+        if (!leerEntero("Seleccione una opción: ", &opcion)) {
+            break;
+        }
 
+        bool sinMemoria = false;
         switch (opcion) {
-            case 1:
-                printf("Ingrese el valor a insertar al inicio: ");
-                scanf("%d", &valor);
-                insertarInicio(&lista, valor);
+            case INSERTAR_INICIO:
+                if (leerEntero("Ingrese el valor a insertar al inicio: ", &valor)) {
+                    sinMemoria = !insertarInicio(&lista, valor);
+                }
                 break;
-            case 2:
-                printf("Ingrese el valor a insertar al final: ");
-                scanf("%d", &valor);
-                insertarFinal(&lista, valor);
+            case INSERTAR_FINAL:
+                if (leerEntero("Ingrese el valor a insertar al final: ", &valor)) {
+                    sinMemoria = !insertarFinal(&lista, valor);
+                }
                 break;
-            case 3:
-                printf("Ingrese el valor del nodo a eliminar: ");
-                scanf("%d", &valor);
-                eliminarNodo(&lista, valor);
+            case ELIMINAR:
+                if (leerEntero("Ingrese el valor del nodo a eliminar: ", &valor)) {
+                    eliminarNodo(&lista, valor);
+                }
                 break;
-            case 4:
-                printf("Ingrese el valor a buscar: ");
-                scanf("%d", &valor);
-                buscarValor(lista, valor);
+            case BUSCAR:
+                if (leerEntero("Ingrese el valor a buscar: ", &valor)) {
+                    buscarValor(lista, valor);
+                }
                 break;
-            case 5:
+            case MOSTRAR:
                 mostrarValores(lista);
                 break;
-            case 6:
+            case SALIR:
                 printf("Saliendo del programa.\n");
                 break;
             default:
                 printf("Opción no válida. Intente de nuevo.\n");
         }
-    } while (opcion != 6);
+        if (sinMemoria) {
+            fprintf(stderr, "Sin memoria\n");
+            destruirLista(&lista);
+            return 1;
+        }
+    } while (opcion != SALIR);
 
+    destruirLista(&lista);
     return 0;
 }

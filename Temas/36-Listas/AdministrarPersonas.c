@@ -1,173 +1,192 @@
+// Menú para administrar una lista enlazada de personas identificadas por DNI:
+// insertar al inicio o al final, eliminar, mostrar y buscar.
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
-// Definición del nodo de la lista
+enum { LARGO_TEXTO = 50, LARGO_LINEA = 64 };
+
+struct Datos {
+    int dni;
+    char nombre[LARGO_TEXTO];
+    char apellido[LARGO_TEXTO];
+};
+
 struct Nodo {
-    int dni;                // dni que se guarda
-    char nombre[50];        // Nombre del usuario
-    char apellido[50];      // Apellido del usuario
-    struct Nodo* siguiente; // Puntero al siguiente nodo
+    struct Datos datos;
+    struct Nodo *siguiente;
 };
 
-struct Datos{
-    int dni;         
-    char nombre[50]; 
-    char apellido[50];
-};
-
-// Función para insertar un nodo al inicio de la lista
-void insertarAlInicio(struct Nodo** cabeza, int dni, char nombre[50], char apellido[50]) {
-    struct Nodo* nuevo = (struct Nodo*)malloc(sizeof(struct Nodo)); // Creamos un nuevo nodo
-    nuevo->dni = dni; //asignamos el valor al nuevo nodo
-    strcpy(nuevo->nombre, nombre); // Copiamos el nombre al nuevo nodo
-    strcpy(nuevo->apellido, apellido); // Copiamos el apellido al nuevo nodo
-    nuevo->siguiente = *cabeza; // El nuevo apunta al anterior primer nodo
-    *cabeza = nuevo;// Ahora el nuevo nodo es la cabeza de la lista
-}
-
-// Función para insertar un nuevo nodo al final de la lista
-void insertarAlFinal(struct Nodo** cabeza, int dni,  char nombre[50], char apellido[50]) {
-    // Creamos un nuevo nodo y asignamos el valor
-    struct Nodo* nuevo = (struct Nodo*)malloc(sizeof(struct Nodo));
-    nuevo->dni = dni;
-    strcpy(nuevo->nombre, nombre); // Copiamos el nombre al nuevo nodo
-    strcpy(nuevo->apellido, apellido); // Copiamos el apellido al nuevo nodo
-    nuevo->siguiente = NULL; // Este nuevo nodo será el último, así que apunta a NULL
-
-    // Si la lista está vacía, el nuevo nodo será la cabeza
-    if (*cabeza == NULL) {
-        *cabeza = nuevo;
-    } else {
-        // Si la lista ya tiene elementos, recorremos hasta el último nodo
-        struct Nodo* actual = *cabeza;
-        while (actual->siguiente != NULL) {
-            actual = actual->siguiente; // Avanzamos hasta llegar al final
-        }
-        actual->siguiente = nuevo; // El último nodo apunta al nuevo
+bool insertarAlInicio(struct Nodo **cabeza, struct Datos datos) {
+    struct Nodo *nuevo = malloc(sizeof *nuevo);
+    if (nuevo == NULL) {
+        return false;
     }
+    nuevo->datos = datos;
+    nuevo->siguiente = *cabeza;
+    *cabeza = nuevo;
+    return true;
 }
 
-// Función para eliminar un nodo con un valor específico
-void eliminarPersona(struct Nodo** cabeza, int dni) {
-    struct Nodo* actual = *cabeza;
-    struct Nodo* anterior = NULL;
+bool insertarAlFinal(struct Nodo **cabeza, struct Datos datos) {
+    struct Nodo *nuevo = malloc(sizeof *nuevo);
+    if (nuevo == NULL) {
+        return false;
+    }
+    nuevo->datos = datos;
+    nuevo->siguiente = NULL;
+    struct Nodo **enlace = cabeza;
+    while (*enlace != NULL) {
+        enlace = &(*enlace)->siguiente;
+    }
+    *enlace = nuevo;
+    return true;
+}
+
+void eliminarPersona(struct Nodo **cabeza, int dni) {
+    struct Nodo *actual = *cabeza;
+    struct Nodo *anterior = NULL;
     while (actual != NULL) {
-        if (actual->dni == dni) {
+        if (actual->datos.dni == dni) {
             if (anterior == NULL) {
-                // El nodo a eliminar es el primero
                 *cabeza = actual->siguiente;
             } else {
-                // Saltamos el nodo actual (el que vamos a eliminar)
                 anterior->siguiente = actual->siguiente;
             }
-            free(actual);// Liberamos el nodo eliminado
-            printf("El DNI fue %d eliminado de la lista.\n", dni);
-            return; // Salimos después de eliminar
+            free(actual);
+            printf("El DNI %d fue eliminado de la lista.\n", dni);
+            return;
         }
-        // Avanzamos al siguiente nodo
         anterior = actual;
         actual = actual->siguiente;
     }
-
-    // Si llegamos aquí, no se encontró el dni
-    printf("El DNI %d no encontrado en la lista.\n", dni);
+    printf("El DNI %d no se encontró en la lista.\n", dni);
 }
 
-// Función para mostrar los elementos de la lista
-void mostrarLista(struct Nodo* cabeza) { // Recibe la cabeza de la lista
-    printf("Elementos de la lista:\n"); // Mensaje inicial
-    while (cabeza != NULL) {
-        printf("%d %s %s\n ", cabeza->dni,  cabeza->nombre, cabeza->apellido); // Mostramos el dni del nodo actual
-        cabeza = cabeza->siguiente; // Avanzamos al siguiente nodo
+void mostrarLista(const struct Nodo *cabeza) {
+    printf("Elementos de la lista:\n");
+    for (; cabeza != NULL; cabeza = cabeza->siguiente) {
+        printf("%d %s %s\n", cabeza->datos.dni, cabeza->datos.nombre, cabeza->datos.apellido);
     }
 }
 
-// Función para buscar un número en la lista
-void buscar(struct Nodo* cabeza, int dniBuscado) {
-    struct Nodo* actual = cabeza;
-    int encontrado = 0;
-
-    // Recorremos la lista nodo por nodo
-    while (actual != NULL) {
-        if (actual->dni == dniBuscado) {
-            encontrado = 1; // Lo encontramos
-            break;          // Ya no hace falta seguir buscando
+void buscar(const struct Nodo *cabeza, int dniBuscado) {
+    for (const struct Nodo *actual = cabeza; actual != NULL; actual = actual->siguiente) {
+        if (actual->datos.dni == dniBuscado) {
+            printf("DNI encontrado: %s %s.\n", actual->datos.nombre, actual->datos.apellido);
+            return;
         }
-        actual = actual->siguiente; // Avanzamos al siguiente nodo
     }
+    printf("No encontrado.\n");
+}
 
-    // Mostramos el resultado
-    if (encontrado) {
-        printf("Número encontrado.\n");
-    } else {
-        printf("No encontrado.\n");
+void destruirLista(struct Nodo **cabeza) {
+    while (*cabeza != NULL) {
+        struct Nodo *siguiente = (*cabeza)->siguiente;
+        free(*cabeza);
+        *cabeza = siguiente;
     }
 }
 
-void mostrarMenu() {
-    printf("\nMENU DE OPCIONES:\n");
+void mostrarMenu(void) {
+    printf("\nMENÚ DE OPCIONES:\n");
     printf("  'i' - Insertar al inicio\n");
     printf("  'f' - Insertar al final\n");
-    printf("  'e' - Eliminar un valor\n");
+    printf("  'e' - Eliminar un DNI\n");
     printf("  'm' - Mostrar la lista\n");
-    printf("  'b' - Buscar un valor\n");
+    printf("  'b' - Buscar un DNI\n");
     printf("  'n' - Salir\n");
-    printf("Seleccione una opción: ");
 }
 
-struct Datos pedirDatos(){
-    int dni;
-    char nombre[50];
-    char apellido[50];
-    printf("Ingrese el DNI: ");
-    scanf("%d", &dni);
-    printf("Ingrese el nombre: ");
-    scanf("%s", nombre); 
-    printf("Ingrese el apellido: ");
-    scanf("%s", apellido); 
-    struct Datos datos;
-    datos.dni = dni;
-    strcpy(datos.nombre, nombre);
-    strcpy(datos.apellido, apellido);
-    return datos;
-}
-
-int main() {
-    struct Nodo* lista = NULL; // Inicialmente, el nodo cabeza es NULL (lista vacía)
-    char seguir = 's'; //variable de control para seguir ingresando números
-    char option = 'i'; // i= insertar al inicio, f= insertar al final
-    while(seguir == 's' || seguir == 'S') {
-        mostrarMenu(); // Mostramos el menú de opciones
-        scanf(" %c", &option); // Espacio antes de %c para ignorar espacios en blanco
-        if (option == 'i') {
-            struct Datos datos = pedirDatos(); // Pedimos los datos al usuario
-            insertarAlInicio(&lista, datos.dni, datos.nombre, datos.apellido); // Insertamos el número al inicio
-        } else if (option == 'f') {
-            struct Datos datos = pedirDatos();
-            insertarAlFinal(&lista, datos.dni, datos.nombre, datos.apellido); // Insertamos el número al final
-        }else if (option == 'e') {
-            printf("Ingrese el número a eliminar: ");
-            int dniEliminar;
-            scanf("%d", &dniEliminar); // Pedimos el número a eliminar
-            eliminarPersona(&lista, dniEliminar); // Eliminamos el número especificado
-        }else if (option == 'm') {
-            mostrarLista(lista); // Mostramos la lista
-        }else if (option == 'b') {
-            int dniBuscar;
-            printf("Ingrese el número a buscar: ");
-            scanf("%d", &dniBuscar); // Pedimos el número a buscar
-            buscar(lista, dniBuscar); // Buscamos el número especificado
-        }else{
-            printf("Opción no válida. Por favor, intente de nuevo.\n");
-            continue; // Volver al inicio del bucle si la opción no es válida
+// Lee una línea sin el salto final; false si se termina la entrada.
+bool leerLinea(const char *mensaje, char *destino, size_t tamanio) {
+    printf("%s", mensaje);
+    if (fgets(destino, (int)tamanio, stdin) == NULL) {
+        return false;
+    }
+    char *salto = strchr(destino, '\n');
+    if (salto != NULL) {
+        *salto = '\0';
+    } else {
+        int c;
+        while ((c = getchar()) != '\n' && c != EOF) {
         }
-        printf("¿Desea ingresar otro número? (s/n): ");
-        scanf(" %c", &seguir); // Espacio antes de %c para ignorar espacios en blanco
+    }
+    return true;
+}
+
+bool leerEntero(const char *mensaje, int *valor) {
+    char linea[LARGO_LINEA];
+    while (leerLinea(mensaje, linea, sizeof linea)) {
+        char sobrante;
+        if (sscanf(linea, "%d %c", valor, &sobrante) == 1) {
+            return true;
+        }
+        printf("Entrada no válida: se espera un número entero.\n");
+    }
+    return false;
+}
+
+bool pedirDatos(struct Datos *datos) {
+    return leerEntero("Ingrese el DNI: ", &datos->dni) &&
+           leerLinea("Ingrese el nombre: ", datos->nombre, sizeof datos->nombre) &&
+           leerLinea("Ingrese el apellido: ", datos->apellido, sizeof datos->apellido);
+}
+
+int main(void) {
+    struct Nodo *lista = NULL;
+    char linea[LARGO_LINEA];
+    char seguir = 's';
+
+    while (seguir == 's' || seguir == 'S') {
+        mostrarMenu();
+        if (!leerLinea("Seleccione una opción: ", linea, sizeof linea)) {
+            break;
+        }
+        char opcion = ' ';
+        if (sscanf(linea, " %c", &opcion) != 1) {
+            opcion = ' ';
+        }
+
+        struct Datos datos;
+        int dni;
+        bool sinMemoria = false;
+        if (opcion == 'n') {
+            break;
+        } else if (opcion == 'i') {
+            if (pedirDatos(&datos)) {
+                sinMemoria = !insertarAlInicio(&lista, datos);
+            }
+        } else if (opcion == 'f') {
+            if (pedirDatos(&datos)) {
+                sinMemoria = !insertarAlFinal(&lista, datos);
+            }
+        } else if (opcion == 'e') {
+            if (leerEntero("Ingrese el DNI a eliminar: ", &dni)) {
+                eliminarPersona(&lista, dni);
+            }
+        } else if (opcion == 'm') {
+            mostrarLista(lista);
+        } else if (opcion == 'b') {
+            if (leerEntero("Ingrese el DNI a buscar: ", &dni)) {
+                buscar(lista, dni);
+            }
+        } else {
+            printf("Opción no válida. Por favor, intente de nuevo.\n");
+            continue;
+        }
+        if (sinMemoria) {
+            fprintf(stderr, "Sin memoria\n");
+            destruirLista(&lista);
+            return 1;
+        }
+        if (!leerLinea("¿Desea hacer otra operación? (s/n): ", linea, sizeof linea) ||
+            sscanf(linea, " %c", &seguir) != 1) {
+            break;
+        }
     }
 
-    // Mostramos la lista resultante
     mostrarLista(lista);
-
+    destruirLista(&lista);
     return 0;
 }

@@ -1,36 +1,45 @@
+// Pila LIFO con nodos enlazados: apilar y desapilar trabajan solo sobre el tope, en O(1).
 #include <stdio.h>
 #include <stdlib.h>
 
-// Nodo de la pila
 struct Nodo {
     int dato;
-    struct Nodo* siguiente;
+    struct Nodo *siguiente;
 };
 
-// Agregar (push)
-void push(struct Nodo** tope, int valor) {
-    struct Nodo* nuevo = (struct Nodo*) malloc(sizeof(struct Nodo));
+bool push(struct Nodo **tope, int valor) {
+    struct Nodo *nuevo = malloc(sizeof *nuevo);
+    if (nuevo == NULL) {
+        return false;
+    }
     nuevo->dato = valor;
     nuevo->siguiente = *tope;
     *tope = nuevo;
     printf("Se apiló: %d\n", valor);
+    return true;
 }
 
-// Sacar (pop)
-int pop(struct Nodo** tope) {
+// Entrega el valor en *valor; así ningún número queda reservado para indicar error.
+bool pop(struct Nodo **tope, int *valor) {
     if (*tope == NULL) {
-        printf("La pila está vacía.\n");
-        return -1;
+        return false;
     }
-    struct Nodo* temp = *tope;
-    int valor = temp->dato;
+    struct Nodo *temp = *tope;
+    *valor = temp->dato;
     *tope = temp->siguiente;
     free(temp);
-    return valor;
+    return true;
 }
 
-// Mostrar pila
-void mostrar(struct Nodo* tope) {
+bool peek(const struct Nodo *tope, int *valor) {
+    if (tope == NULL) {
+        return false;
+    }
+    *valor = tope->dato;
+    return true;
+}
+
+void mostrar(const struct Nodo *tope) {
     printf("Contenido de la pila:\n");
     while (tope != NULL) {
         printf("%d\n", tope->dato);
@@ -38,22 +47,36 @@ void mostrar(struct Nodo* tope) {
     }
 }
 
-int main() {
-    struct Nodo* pila = NULL;
-
-    // Apilamos valores
-    push(&pila, 10);
-    push(&pila, 20);
-    push(&pila, 30);
-
-    mostrar(pila);
-
-    // Desapilamos uno
-    int desapilado = pop(&pila);
-    printf("Se desapiló: %d\n", desapilado);
-
-    mostrar(pila);
-
-    return 0;
+void destruir(struct Nodo **tope) {
+    int descarte;
+    while (pop(tope, &descarte)) {
+    }
 }
 
+int main(void) {
+    struct Nodo *pila = NULL;
+
+    for (int valor = 10; valor <= 30; valor += 10) {
+        if (!push(&pila, valor)) {
+            fprintf(stderr, "Sin memoria\n");
+            destruir(&pila);
+            return 1;
+        }
+    }
+    mostrar(pila);
+
+    int valor;
+    if (pop(&pila, &valor)) {
+        printf("Se desapiló: %d\n", valor);
+    }
+    if (peek(pila, &valor)) {
+        printf("Tope actual: %d\n", valor);
+    }
+    mostrar(pila);
+
+    destruir(&pila);
+    if (!pop(&pila, &valor)) {
+        printf("La pila está vacía.\n");
+    }
+    return 0;
+}
