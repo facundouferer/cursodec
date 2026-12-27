@@ -1,48 +1,51 @@
+// Busca una persona por nombre (búsqueda secuencial) y muestra su DNI.
 #include <stdio.h>
 #include <string.h>
 
 #define CANT_PERSONAS 5
 #define TAM_NOMBRE 50
 
-struct Persona{
+struct Persona {
     char nombre[TAM_NOMBRE];
     int dni;
-} ;
+};
 
-int main() {
-    struct Persona personas[CANT_PERSONAS];
-    char nombreBuscado[TAM_NOMBRE];
-    int encontrado = 0;
+int main(void) {
+    struct Persona personas[CANT_PERSONAS] = {0};
+    char nombre_buscado[TAM_NOMBRE];
+    bool encontrado = false;
 
-    // Cargar datos de las personas
     printf("Ingrese los datos de %d personas:\n", CANT_PERSONAS);
     for (int i = 0; i < CANT_PERSONAS; i++) {
         printf("Persona %d\n", i + 1);
         printf("Nombre: ");
-        fgets(personas[i].nombre, TAM_NOMBRE, stdin);
-        // Eliminar salto de línea
-        personas[i].nombre[strcspn(personas[i].nombre, "\n")] = 0;
+        if (scanf(" %49[^\n]", personas[i].nombre) != 1) {
+            printf("Entrada inválida.\n");
+            return 1;
+        }
         printf("DNI: ");
-        scanf("%d", &personas[i].dni);
-        getchar(); // Limpiar el buffer
+        if (scanf("%d", &personas[i].dni) != 1 || personas[i].dni <= 0) {
+            printf("Entrada inválida.\n");
+            return 1;
+        }
     }
 
-    // Buscar persona por nombre
     printf("\nIngrese el nombre a buscar: ");
-    fgets(nombreBuscado, TAM_NOMBRE, stdin);
-    nombreBuscado[strcspn(nombreBuscado, "\n")] = 0;
+    if (scanf(" %49[^\n]", nombre_buscado) != 1) {
+        printf("Entrada inválida.\n");
+        return 1;
+    }
 
     for (int i = 0; i < CANT_PERSONAS; i++) {
-        if (strcmp(personas[i].nombre, nombreBuscado) == 0) {
+        if (strcmp(personas[i].nombre, nombre_buscado) == 0) {
             printf("DNI de %s: %d\n", personas[i].nombre, personas[i].dni);
-            encontrado = 1;
+            encontrado = true;
             break;
         }
     }
 
     if (!encontrado) {
-        printf("La persona con nombre '%s' no existe en el arreglo.\n", nombreBuscado);
+        printf("La persona con nombre '%s' no existe en el arreglo.\n", nombre_buscado);
     }
-
     return 0;
 }

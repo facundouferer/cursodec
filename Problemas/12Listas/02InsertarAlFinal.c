@@ -1,55 +1,80 @@
+// Lista enlazada: insertar al final recorre hasta el último nodo y conserva el orden de carga.
 #include <stdio.h>
 #include <stdlib.h>
 
-// Definimos la estructura del nodo
-struct Nodo {
-    int dato;               // Número que se guarda en el nodo
-    struct Nodo* siguiente; // Puntero al siguiente nodo
-};
+typedef struct Nodo {
+    int dato;
+    struct Nodo *siguiente;   // próximo nodo, o NULL si es el último
+} Nodo;
 
-// Función para insertar un nuevo nodo al final de la lista
-void insertarAlFinal(struct Nodo** cabeza, int valor) {
-    // Creamos un nuevo nodo y asignamos el valor
-    struct Nodo* nuevo = (struct Nodo*)malloc(sizeof(struct Nodo));
-    nuevo->dato = valor;
-    nuevo->siguiente = NULL; // Este nuevo nodo será el último, así que apunta a NULL
-
-    // Si la lista está vacía, el nuevo nodo será la cabeza
-    if (*cabeza == NULL) {
-        *cabeza = nuevo;
-    } else {
-        // Si la lista ya tiene elementos, recorremos hasta el último nodo
-        struct Nodo* actual = *cabeza;
-        while (actual->siguiente != NULL) {
-            actual = actual->siguiente; // Avanzamos hasta llegar al final
-        }
-        actual->siguiente = nuevo; // El último nodo apunta al nuevo
+// El llamador es dueño del nodo devuelto. NULL si no hay memoria.
+Nodo *crear_nodo(int dato) {
+    Nodo *nodo = malloc(sizeof *nodo);
+    if (nodo == NULL) {
+        return NULL;
     }
+    nodo->dato = dato;
+    nodo->siguiente = NULL;
+    return nodo;
 }
 
-// Función para mostrar los elementos de la lista
-void mostrarLista(struct Nodo* cabeza) {
-    printf("Elementos de la lista:\n");
-    while (cabeza != NULL) {
-        printf("%d -> ", cabeza->dato);
-        cabeza = cabeza->siguiente;
+// Devuelve false si no hay memoria (la lista queda igual).
+bool insertar_al_final(Nodo **cabeza, int dato) {
+    Nodo *nuevo = crear_nodo(dato);
+    if (nuevo == NULL) {
+        return false;
+    }
+    if (*cabeza == NULL) {
+        *cabeza = nuevo;
+        return true;
+    }
+    Nodo *ultimo = *cabeza;
+    while (ultimo->siguiente != NULL) {
+        ultimo = ultimo->siguiente;
+    }
+    ultimo->siguiente = nuevo;
+    return true;
+}
+
+void mostrar_lista(const Nodo *cabeza) {
+    for (const Nodo *actual = cabeza; actual != NULL; actual = actual->siguiente) {
+        printf("%d -> ", actual->dato);
     }
     printf("NULL\n");
 }
 
-int main() {
-    struct Nodo* lista = NULL; // Lista inicialmente vacía
-    int numero;
+// Libera todos los nodos y deja la lista vacía.
+void destruir_lista(Nodo **cabeza) {
+    Nodo *actual = *cabeza;
+    while (actual != NULL) {
+        Nodo *siguiente = actual->siguiente;   // guardar antes de liberar
+        free(actual);
+        actual = siguiente;
+    }
+    *cabeza = NULL;
+}
 
-    // Pedimos al usuario 3 números
-    for (int i = 0; i < 3; i++) {
+int main(void) {
+    const int cantidad = 3;
+    Nodo *lista = NULL;
+
+    for (int i = 0; i < cantidad; i++) {
+        int numero = 0;
         printf("Ingrese un número: ");
-        scanf("%d", &numero);
-        insertarAlFinal(&lista, numero); // Insertamos cada número al final
+        if (scanf("%d", &numero) != 1) {
+            printf("Entrada inválida.\n");
+            destruir_lista(&lista);
+            return 1;
+        }
+        if (!insertar_al_final(&lista, numero)) {
+            fprintf(stderr, "Sin memoria.\n");
+            destruir_lista(&lista);
+            return 1;
+        }
     }
 
-    // Mostramos la lista final
-    mostrarLista(lista);
-
+    printf("Elementos de la lista:\n");
+    mostrar_lista(lista);
+    destruir_lista(&lista);
     return 0;
 }

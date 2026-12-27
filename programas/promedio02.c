@@ -1,22 +1,26 @@
+// Promedio de una cantidad conocida de notas enteras entre 0 y 10.
 #include <stdio.h>
 
-int main()
-{
-  int nota, sumatoria = 0, cantidad, contador = 1;
-  float promedio = 0;
+int main(void) {
+    int cantidad = 0;
 
-  printf("¿Cuántas notas a a ingresar? ");
-  scanf("%d", &cantidad);
+    printf("¿Cuántas notas va a ingresar? ");
+    if (scanf("%d", &cantidad) != 1 || cantidad <= 0) {
+        printf("Entrada inválida.\n");
+        return 1;
+    }
 
-  while (contador <= cantidad)
-  {
-    printf("Ingrese la nota %d: ", contador);
-    scanf("%d", &nota);
-    sumatoria += nota;
-    contador++;
-  }
-  promedio = (float)sumatoria / cantidad;
-  printf("El promedio es: %.2f\n", promedio);
+    long long sumatoria = 0;
+    for (int i = 1; i <= cantidad; i++) {
+        int nota = 0;
+        printf("Ingrese la nota %d: ", i);
+        if (scanf("%d", &nota) != 1 || nota < 0 || nota > 10) {
+            printf("Entrada inválida.\n");
+            return 1;
+        }
+        sumatoria += nota;
+    }
 
-  return 0;
+    printf("El promedio es: %.2f\n", (double)sumatoria / cantidad);
+    return 0;
 }

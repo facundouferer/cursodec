@@ -1,33 +1,34 @@
+// Guarda en un archivo la tabla de multiplicar de un número entre 1 y 10.
 #include <stdio.h>
 
-int main() {
-    int numero;
-    FILE *archivo;
+int main(void) {
+    const char *ruta = "tabla.txt";
+    int numero = 0;
 
-    // Pedir al usuario un número entre 1 y 10
     do {
-        printf("Ingrese un numero entre 1 y 10: ");
-        scanf("%d", &numero);
+        printf("Ingrese un número entre 1 y 10: ");
+        if (scanf("%d", &numero) != 1) {
+            printf("Entrada inválida.\n");
+            return 1;
+        }
     } while (numero < 1 || numero > 10);
 
-    // Abrir el archivo en modo escritura
-    archivo = fopen("tabla.txt", "w");
-
-    // Verificar si el archivo se abrió correctamente
+    FILE *archivo = fopen(ruta, "w");
     if (archivo == NULL) {
-        printf("Error al abrir el archivo.\n");
-        return 1; // Salir con código de error
+        perror(ruta);
+        return 1;
     }
 
-    // Generar y guardar la tabla de multiplicar en el archivo
-    for (int i = 1; i <= 10; i++) {
-        fprintf(archivo, "%d x %d = %d\n", numero, i, numero * i);
+    bool ok = true;
+    for (int i = 1; i <= 10 && ok; i++) {
+        ok = fprintf(archivo, "%d x %d = %d\n", numero, i, numero * i) >= 0;
     }
 
-    // Cerrar el archivo
-    fclose(archivo);
+    if (fclose(archivo) == EOF || !ok) {
+        fprintf(stderr, "%s: error al escribir\n", ruta);
+        return 1;
+    }
 
-    printf("La tabla de multiplicar del %d ha sido guardada en tabla.txt\n", numero);
-
-    return 0; // Salir con éxito
+    printf("La tabla de multiplicar del %d ha sido guardada en %s\n", numero, ruta);
+    return 0;
 }

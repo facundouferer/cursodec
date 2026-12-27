@@ -1,55 +1,79 @@
+// Invierte una palabra: se apilan sus caracteres y salen en orden contrario.
 #include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
 
-// Definición del nodo de la pila
-struct Nodo {
+typedef struct Nodo {
     char dato;
-    struct Nodo* siguiente;
-};
+    struct Nodo *siguiente;   // el elemento que quedó debajo
+} Nodo;
 
-// Función para insertar un carácter en la pila (push)
-void push(struct Nodo** tope, char valor) {
-    struct Nodo* nuevoNodo = (struct Nodo*)malloc(sizeof(struct Nodo));
-    nuevoNodo->dato = valor;
-    nuevoNodo->siguiente = *tope;
-    *tope = nuevoNodo;
-}
+// La pila es dueña de todos sus nodos.
+typedef struct {
+    Nodo *tope;
+    size_t cantidad;
+} Pila;
 
-// Función para sacar un carácter de la pila (pop)
-char pop(struct Nodo** tope) {
-    if (*tope == NULL) {
-        return '\0'; // Retorna null char si la pila está vacía
+// Devuelve false si no hay memoria (la pila queda igual).
+bool pila_apilar(Pila *pila, char dato) {
+    Nodo *nodo = malloc(sizeof *nodo);
+    if (nodo == NULL) {
+        return false;
     }
-    struct Nodo* temp = *tope;
-    char valor = temp->dato;
-    *tope = temp->siguiente;
-    free(temp);
-    return valor;
+    nodo->dato = dato;
+    nodo->siguiente = pila->tope;
+    pila->tope = nodo;
+    pila->cantidad++;
+    return true;
 }
 
-int main() {
-    struct Nodo* pila = NULL;
+// Devuelve false si la pila está vacía (*dato no se modifica).
+bool pila_desapilar(Pila *pila, char *dato) {
+    if (pila->tope == NULL) {
+        return false;
+    }
+    Nodo *viejo = pila->tope;
+    *dato = viejo->dato;
+    pila->tope = viejo->siguiente;
+    free(viejo);
+    pila->cantidad--;
+    return true;
+}
+
+void pila_destruir(Pila *pila) {
+    Nodo *actual = pila->tope;
+    while (actual != NULL) {
+        Nodo *debajo = actual->siguiente;
+        free(actual);
+        actual = debajo;
+    }
+    pila->tope = NULL;
+    pila->cantidad = 0;
+}
+
+int main(void) {
+    Pila pila = {NULL, 0};
     char palabra[100];
 
-    // Pedir al usuario que ingrese una palabra
     printf("Ingrese una palabra: ");
-    scanf("%99s", palabra);  // Limita la lectura a 99 caracteres para evitar overflow
-
-    int longitud = strlen(palabra);
-
-    // Insertar cada carácter de la palabra en la pila
-    for (int i = 0; i < longitud; i++) {
-        push(&pila, palabra[i]);
+    if (scanf("%99s", palabra) != 1) {
+        printf("Entrada inválida.\n");
+        return 1;
     }
 
-    // Sacar los caracteres de la pila para imprimir la palabra invertida
+    for (int i = 0; palabra[i] != '\0'; i++) {
+        if (!pila_apilar(&pila, palabra[i])) {
+            fprintf(stderr, "Sin memoria.\n");
+            pila_destruir(&pila);
+            return 1;
+        }
+    }
+
     printf("Palabra invertida: ");
-    for (int i = 0; i < longitud; i++) {
-        char c = pop(&pila);
+    char c;
+    while (pila_desapilar(&pila, &c)) {
         printf("%c", c);
     }
     printf("\n");
-
+    pila_destruir(&pila);
     return 0;
 }

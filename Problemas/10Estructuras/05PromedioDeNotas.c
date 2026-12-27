@@ -1,46 +1,47 @@
+// Calcula el promedio de tres notas por alumno e informa el mejor.
 #include <stdio.h>
-#include <string.h>
 
 #define CANT_ALUMNOS 5
+#define CANT_NOTAS 3
 #define MAX_NOMBRE 50
 
-struct Alumno{
+struct Alumno {
     char nombre[MAX_NOMBRE];
-    float nota1;
-    float nota2;
-    float nota3;
-} ;
+    double notas[CANT_NOTAS];
+};
 
-int main() {
-    struct Alumno alumnos[CANT_ALUMNOS];
-    float promedios[CANT_ALUMNOS];
-    int i, idx_mejor = 0;
+int main(void) {
+    struct Alumno alumnos[CANT_ALUMNOS] = {0};
+    double promedios[CANT_ALUMNOS] = {0};
+    int mejor = 0;
 
-    // Carga de datos
-    for (i = 0; i < CANT_ALUMNOS; i++) {
+    for (int i = 0; i < CANT_ALUMNOS; i++) {
         printf("Ingrese nombre del alumno %d: ", i + 1);
-        fgets(alumnos[i].nombre, MAX_NOMBRE, stdin);
-        alumnos[i].nombre[strcspn(alumnos[i].nombre, "\n")] = 0; // Eliminar salto de línea
+        if (scanf(" %49[^\n]", alumnos[i].nombre) != 1) {
+            printf("Entrada inválida.\n");
+            return 1;
+        }
 
-        printf("Ingrese nota 1: ");
-        scanf("%f", &alumnos[i].nota1);
-        printf("Ingrese nota 2: ");
-        scanf("%f", &alumnos[i].nota2);
-        printf("Ingrese nota 3: ");
-        scanf("%f", &alumnos[i].nota3);
-        getchar(); // Limpiar buffer de entrada
-
-        promedios[i] = (alumnos[i].nota1 + alumnos[i].nota2 + alumnos[i].nota3) / 3.0f;
+        double suma = 0.0;
+        for (int j = 0; j < CANT_NOTAS; j++) {
+            printf("Ingrese nota %d: ", j + 1);
+            if (scanf("%lf", &alumnos[i].notas[j]) != 1 || alumnos[i].notas[j] < 0.0 ||
+                alumnos[i].notas[j] > 10.0) {
+                printf("Entrada inválida.\n");
+                return 1;
+            }
+            suma += alumnos[i].notas[j];
+        }
+        promedios[i] = suma / CANT_NOTAS;
     }
 
-    // Buscar el mejor promedio
-    for (i = 1; i < CANT_ALUMNOS; i++) {
-        if (promedios[i] > promedios[idx_mejor]) {
-            idx_mejor = i;
+    for (int i = 1; i < CANT_ALUMNOS; i++) {
+        if (promedios[i] > promedios[mejor]) {
+            mejor = i;
         }
     }
 
-    printf("\nEl alumno con el mejor promedio es: %s (%.2f)\n", alumnos[idx_mejor].nombre, promedios[idx_mejor]);
-
+    printf("\nEl alumno con el mejor promedio es: %s (%.2f)\n", alumnos[mejor].nombre,
+           promedios[mejor]);
     return 0;
 }

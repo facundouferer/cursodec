@@ -1,32 +1,25 @@
+// Cuenta las cifras de un número: cada llamada quita la última dividiendo por 10.
 #include <stdio.h>
 
-// Función recursiva para contar los dígitos de un número
-int contarDigitos(int n) {
-    // Caso base: si el número es menor a 10, tiene un solo dígito
-    if (n < 10) {
+int contar_digitos(int n);
+
+int main(void) {
+    int numero = 0;
+
+    printf("Ingrese un número entero no negativo: ");
+    if (scanf("%d", &numero) != 1 || numero < 0) {
+        printf("Entrada inválida.\n");
         return 1;
-    } else {
-        // Llamada recursiva: divide el número por 10 y suma 1
-        return 1 + contarDigitos(n / 10);
     }
+
+    printf("El número %d tiene %d dígito(s).\n", numero, contar_digitos(numero));
+    return 0;
 }
 
-int main() {
-    int numero;
-
-    // Pedimos al usuario un número entero positivo
-    printf("Ingrese un número entero positivo: ");
-    scanf("%d", &numero);
-
-    // Validamos que sea un número positivo
-    if (numero <= 0) {
-        printf("Por favor, ingrese un número mayor a cero.\n");
-        return 1;
+// Requiere n >= 0.
+int contar_digitos(int n) {
+    if (n < 10) {
+        return 1;                           // caso base: un solo dígito
     }
-
-    // Llamamos a la función y mostramos el resultado
-    int cantidad = contarDigitos(numero);
-    printf("El número %d tiene %d dígito(s).\n", numero, cantidad);
-
-    return 0;
+    return 1 + contar_digitos(n / 10);      // caso recursivo
 }

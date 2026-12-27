@@ -15,54 +15,62 @@ Para finalizar, el programa debe imprimir una fila de 10 puntos (.) seguidos com
  */
 
 #include <stdio.h>
-#include <math.h>
-int main()
-{
 
-  int pin;
-  printf("Ingrese el PIN de seguridad para comenzar: ");
-  scanf("%d", &pin);
+int main(void) {
+    const int PIN_CORRECTO = 99;
+    int pin = 0;
 
-  while (pin != 99)
-  {
-    printf("PIN incorrecto. Intente nuevamente: ");
-    scanf("%d", &pin);
-  }
-
-  printf("PIN correcto. Bienvenido al programa de notas.\n");
-  int nota, cantidadNotas = 0;
-  float sumaNotas = 0.0;
-  int ingresarNota;
-
-  do
-  {
-    printf("¿Desea ingresar una nota? (1=Sí / 0=No): ");
-    scanf("%d", &ingresarNota);
-    if (ingresarNota == 1)
-    {
-      printf("Ingrese la nota (1-10): ");
-      scanf("%d", &nota);
-      if (nota < 4)
-      {
-        printf("Reprobado\n");
-      }
-      else
-      {
-        printf("Aprobado\n");
-      }
-      sumaNotas += nota;
-      cantidadNotas++;
+    printf("Ingrese el PIN de seguridad para comenzar: ");
+    if (scanf("%d", &pin) != 1) {
+        printf("Entrada inválida.\n");
+        return 1;
     }
-  } while (ingresarNota == 1);
-  if (cantidadNotas > 0)
-  {
-    float promedio = sumaNotas / cantidadNotas;
-    printf("Promedio: %.2f\n", promedio);
-  }
-  else
-  {
-    printf("No se ingresaron notas.\n");
-  }
+    while (pin != PIN_CORRECTO) {
+        printf("PIN incorrecto. Intente nuevamente: ");
+        if (scanf("%d", &pin) != 1) {
+            printf("Entrada inválida.\n");
+            return 1;
+        }
+    }
+    printf("PIN correcto. Bienvenido al programa de notas.\n");
 
-  return 0;
+    int cantidad_notas = 0;
+    int suma_notas = 0;
+    int opcion = 0;
+    do {
+        printf("¿Desea ingresar una nota? (1=Sí / 0=No): ");
+        if (scanf("%d", &opcion) != 1) {
+            printf("Entrada inválida.\n");
+            return 1;
+        }
+        if (opcion == 1) {
+            int nota = 0;
+            printf("Ingrese la nota (1-10): ");
+            if (scanf("%d", &nota) != 1) {
+                printf("Entrada inválida.\n");
+                return 1;
+            }
+            if (nota < 1 || nota > 10) {
+                printf("La nota debe estar entre 1 y 10.\n");
+            } else {
+                printf("%s\n", nota < 4 ? "Reprobado" : "Aprobado");
+                suma_notas += nota;
+                cantidad_notas++;
+            }
+        } else if (opcion != 0) {
+            printf("Opción no válida.\n");
+        }
+    } while (opcion != 0);
+
+    if (cantidad_notas > 0) {
+        printf("Promedio: %.2f\n", (double)suma_notas / cantidad_notas);
+    } else {
+        printf("No se ingresaron notas.\n");
+    }
+
+    for (int i = 0; i < 10; i++) {
+        printf(".");
+    }
+    printf("\n");
+    return 0;
 }

@@ -1,54 +1,56 @@
+// Agrega nombres al final de un archivo (modo "a") y después lo muestra completo.
 #include <stdio.h>
-#include <stdlib.h>
 #include <string.h>
 
-int main() {
-    FILE *archivo;
-    char nombre[50];
-    char respuesta;
+#define MAX_NOMBRE 50
 
-    // Abrir el archivo en modo escritura (append)
-    archivo = fopen("../nombres.txt", "a");
+int main(void) {
+    const char *ruta = "nombres.txt";
+    char nombre[MAX_NOMBRE];
+    char respuesta = 'n';
 
+    FILE *archivo = fopen(ruta, "a");
     if (archivo == NULL) {
-        printf("Error al abrir el archivo.\n");
+        perror(ruta);
         return 1;
     }
 
+    bool ok = true;
     do {
         printf("Ingrese un nombre: ");
-        scanf("%s", nombre);
-
-        // Escribir el nombre en el archivo
-        fprintf(archivo, "%s\n", nombre);
-
+        // 49 = MAX_NOMBRE - 1
+        if (scanf(" %49[^\n]", nombre) != 1) {
+            break;
+        }
+        ok = fprintf(archivo, "%s\n", nombre) >= 0;
         printf("¿Desea seguir escribiendo nombres? (s/n): ");
-        scanf(" %c", &respuesta); // El espacio antes de %c es para consumir el salto de línea anterior
+        if (scanf(" %c", &respuesta) != 1) {
+            break;
+        }
+    } while (ok && (respuesta == 's' || respuesta == 'S'));
 
-    } while (respuesta == 's' || respuesta == 'S');
+    if (fclose(archivo) == EOF || !ok) {
+        fprintf(stderr, "%s: error al escribir\n", ruta);
+        return 1;
+    }
 
-    // Cerrar el archivo de escritura
-    fclose(archivo);
-
-    // Abrir el archivo en modo lectura
-    archivo = fopen("../nombres.txt", "r");
-
+    archivo = fopen(ruta, "r");
     if (archivo == NULL) {
-        printf("Error al abrir el archivo para lectura.\n");
+        perror(ruta);
         return 1;
     }
 
     printf("\nNombres guardados en el archivo:\n");
-
-    // Leer y mostrar los nombres del archivo
-    while (fgets(nombre, sizeof(nombre), archivo) != NULL) {
-        // Eliminar el salto de línea si existe
-        nombre[strcspn(nombre, "\n")] = 0;
+    while (fgets(nombre, sizeof nombre, archivo) != NULL) {
+        nombre[strcspn(nombre, "\n")] = '\0';
         printf("%s\n", nombre);
     }
 
-    // Cerrar el archivo de lectura
+    int estado = 0;
+    if (ferror(archivo)) {
+        perror(ruta);
+        estado = 1;
+    }
     fclose(archivo);
-
-    return 0;
+    return estado;
 }

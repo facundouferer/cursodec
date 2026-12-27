@@ -1,79 +1,92 @@
+// Busca un valor en una lista enlazada recorriéndola nodo por nodo.
 #include <stdio.h>
 #include <stdlib.h>
 
-// Definimos la estructura de un nodo
-struct Nodo {
-    int dato;               // Almacena el número
-    struct Nodo* siguiente; // Apunta al siguiente nodo
-};
+typedef struct Nodo {
+    int dato;
+    struct Nodo *siguiente;   // próximo nodo, o NULL si es el último
+} Nodo;
 
-// Función para insertar al final de la lista (para armar una lista de ejemplo)
-void insertarAlFinal(struct Nodo** cabeza, int valor) {
-    struct Nodo* nuevo = (struct Nodo*)malloc(sizeof(struct Nodo));
-    nuevo->dato = valor;
-    nuevo->siguiente = NULL;
+// El llamador es dueño del nodo devuelto. NULL si no hay memoria.
+Nodo *crear_nodo(int dato) {
+    Nodo *nodo = malloc(sizeof *nodo);
+    if (nodo == NULL) {
+        return NULL;
+    }
+    nodo->dato = dato;
+    nodo->siguiente = NULL;
+    return nodo;
+}
 
+// Devuelve false si no hay memoria (la lista queda igual).
+bool insertar_al_final(Nodo **cabeza, int dato) {
+    Nodo *nuevo = crear_nodo(dato);
+    if (nuevo == NULL) {
+        return false;
+    }
     if (*cabeza == NULL) {
         *cabeza = nuevo;
-    } else {
-        struct Nodo* actual = *cabeza;
-        while (actual->siguiente != NULL) {
-            actual = actual->siguiente;
-        }
-        actual->siguiente = nuevo;
+        return true;
     }
+    Nodo *ultimo = *cabeza;
+    while (ultimo->siguiente != NULL) {
+        ultimo = ultimo->siguiente;
+    }
+    ultimo->siguiente = nuevo;
+    return true;
 }
 
-// Función para buscar un número en la lista
-void buscar(struct Nodo* cabeza, int valorBuscado) {
-    struct Nodo* actual = cabeza;
-    int encontrado = 0;
-
-    // Recorremos la lista nodo por nodo
-    while (actual != NULL) {
-        if (actual->dato == valorBuscado) {
-            encontrado = 1; // Lo encontramos
-            break;          // Ya no hace falta seguir buscando
+// Devuelve el primer nodo con ese dato, o NULL. El nodo sigue siendo de la lista.
+const Nodo *buscar(const Nodo *cabeza, int dato) {
+    for (const Nodo *actual = cabeza; actual != NULL; actual = actual->siguiente) {
+        if (actual->dato == dato) {
+            return actual;
         }
-        actual = actual->siguiente; // Avanzamos al siguiente nodo
     }
-
-    // Mostramos el resultado
-    if (encontrado) {
-        printf("Número encontrado.\n");
-    } else {
-        printf("No encontrado.\n");
-    }
+    return NULL;
 }
 
-// Función para mostrar la lista
-void mostrarLista(struct Nodo* cabeza) {
-    printf("Contenido de la lista:\n");
-    while (cabeza != NULL) {
-        printf("%d -> ", cabeza->dato);
-        cabeza = cabeza->siguiente;
+void mostrar_lista(const Nodo *cabeza) {
+    for (const Nodo *actual = cabeza; actual != NULL; actual = actual->siguiente) {
+        printf("%d -> ", actual->dato);
     }
     printf("NULL\n");
 }
 
-int main() {
-    struct Nodo* lista = NULL;
-    int valor;
+// Libera todos los nodos y deja la lista vacía.
+void destruir_lista(Nodo **cabeza) {
+    Nodo *actual = *cabeza;
+    while (actual != NULL) {
+        Nodo *siguiente = actual->siguiente;   // guardar antes de liberar
+        free(actual);
+        actual = siguiente;
+    }
+    *cabeza = NULL;
+}
 
-    // Insertamos algunos valores en la lista
-    insertarAlFinal(&lista, 10);
-    insertarAlFinal(&lista, 20);
-    insertarAlFinal(&lista, 30);
+int main(void) {
+    Nodo *lista = NULL;
 
-    // Mostramos la lista completa
-    mostrarLista(lista);
+    if (!insertar_al_final(&lista, 10) ||
+        !insertar_al_final(&lista, 20) ||
+        !insertar_al_final(&lista, 30)) {
+        fprintf(stderr, "Sin memoria.\n");
+        destruir_lista(&lista);
+        return 1;
+    }
 
-    // Pedimos al usuario un valor a buscar
+    printf("Contenido de la lista:\n");
+    mostrar_lista(lista);
+
+    int valor = 0;
     printf("Ingrese un número a buscar: ");
-    scanf("%d", &valor);
+    if (scanf("%d", &valor) != 1) {
+        printf("Entrada inválida.\n");
+        destruir_lista(&lista);
+        return 1;
+    }
 
-    // Llamamos a la función de búsqueda
-    buscar(lista, valor);
-
+    printf("%s\n", buscar(lista, valor) != NULL ? "Número encontrado." : "No encontrado.");
+    destruir_lista(&lista);
     return 0;
 }

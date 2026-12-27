@@ -1,47 +1,73 @@
+// Apilar (push): cada elemento nuevo queda en el tope de la pila.
 #include <stdio.h>
 #include <stdlib.h>
 
-// Definimos la estructura de un nodo de la pila
-struct Nodo {
+typedef struct Nodo {
     int dato;
-    struct Nodo* siguiente;
-};
+    struct Nodo *siguiente;   // el elemento que quedó debajo
+} Nodo;
 
-// Función push: insertar al tope de la pila
-void push(struct Nodo** tope, int valor) {
-    // Creamos un nuevo nodo
-    struct Nodo* nuevoNodo = (struct Nodo*)malloc(sizeof(struct Nodo));
-    nuevoNodo->dato = valor;
+// La pila es dueña de todos sus nodos.
+typedef struct {
+    Nodo *tope;
+    size_t cantidad;
+} Pila;
 
-    // El nuevo nodo apunta al que era el tope antes
-    nuevoNodo->siguiente = *tope;
-
-    // Ahora el nuevo nodo es el nuevo tope
-    *tope = nuevoNodo;
+// Devuelve false si no hay memoria (la pila queda igual).
+bool pila_apilar(Pila *pila, int dato) {
+    Nodo *nodo = malloc(sizeof *nodo);
+    if (nodo == NULL) {
+        return false;
+    }
+    nodo->dato = dato;
+    nodo->siguiente = pila->tope;
+    pila->tope = nodo;
+    pila->cantidad++;
+    return true;
 }
 
-// Función para mostrar la pila (de arriba hacia abajo)
-void mostrarPila(struct Nodo* tope) {
-    printf("Contenido de la pila:\n");
-    while (tope != NULL) {
-        printf("%d\n", tope->dato);
-        tope = tope->siguiente;
+void pila_mostrar(const Pila *pila) {
+    if (pila->tope == NULL) {
+        printf("La pila está vacía.\n");
+        return;
+    }
+    printf("Contenido de la pila (del tope hacia abajo):\n");
+    for (const Nodo *actual = pila->tope; actual != NULL; actual = actual->siguiente) {
+        printf("%d\n", actual->dato);
     }
 }
 
-int main() {
-    struct Nodo* pila = NULL; // Inicializamos la pila vacía
-    int numero;
+void pila_destruir(Pila *pila) {
+    Nodo *actual = pila->tope;
+    while (actual != NULL) {
+        Nodo *debajo = actual->siguiente;
+        free(actual);
+        actual = debajo;
+    }
+    pila->tope = NULL;
+    pila->cantidad = 0;
+}
 
-    // Pedimos al usuario que ingrese tres valores
-    for (int i = 0; i < 3; i++) {
+int main(void) {
+    const int cantidad = 3;
+    Pila pila = {NULL, 0};
+
+    for (int i = 0; i < cantidad; i++) {
+        int numero = 0;
         printf("Ingrese un número para apilar: ");
-        scanf("%d", &numero);
-        push(&pila, numero);
+        if (scanf("%d", &numero) != 1) {
+            printf("Entrada inválida.\n");
+            pila_destruir(&pila);
+            return 1;
+        }
+        if (!pila_apilar(&pila, numero)) {
+            fprintf(stderr, "Sin memoria.\n");
+            pila_destruir(&pila);
+            return 1;
+        }
     }
 
-    // Mostramos la pila resultante
-    mostrarPila(pila);
-
+    pila_mostrar(&pila);
+    pila_destruir(&pila);
     return 0;
 }

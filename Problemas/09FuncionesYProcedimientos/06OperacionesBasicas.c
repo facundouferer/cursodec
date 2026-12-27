@@ -1,41 +1,57 @@
+// Calculadora de suma, resta y multiplicación: una función por operación.
 #include <stdio.h>
 
-int sumar(int a, int b) {
-    return a + b;
-}
+long long sumar(int a, int b);
+long long restar(int a, int b);
+long long multiplicar(int a, int b);
+long long operar(int a, int b, int operacion);
 
-int resta(int a, int b) {
-    return a - b;
-}
+int main(void) {
+    int a = 0;
+    int b = 0;
+    int operacion = 0;
 
-int multiplicar(int a, int b) {
-    return a * b;
-}
+    printf("Ingrese el primer número: ");
+    if (scanf("%d", &a) != 1) {
+        printf("Entrada inválida.\n");
+        return 1;
+    }
 
-int operar(int a, int b){
-    int operacion;
-    printf("Ingrese la operación a realizar: ");
-    scanf("%d", &operacion);
-    if(operacion == 1){
-        return sumar(a,b); 
+    printf("Ingrese el segundo número: ");
+    if (scanf("%d", &b) != 1) {
+        printf("Entrada inválida.\n");
+        return 1;
     }
-    if(operacion == 2){
-        return resta(a,b); 
+
+    printf("Ingrese la operación (1 suma, 2 resta, 3 multiplicación): ");
+    if (scanf("%d", &operacion) != 1 || operacion < 1 || operacion > 3) {
+        printf("Operación inválida.\n");
+        return 1;
     }
-    if(operacion == 3){
-        return multiplicar(a,b); 
-    }
+
+    printf("El resultado es: %lld\n", operar(a, b, operacion));
     return 0;
 }
 
-int main() {
-    int a, b;
-    printf("Ingrese nro: ");
-    scanf("%d", &a);
-    printf("Ingrese nro: ");
-    scanf("%d", &b);
-    int resultado = operar(a, b);
-    printf("El resultado es: %d\n", resultado);
-    return 0;
+long long sumar(int a, int b) {
+    return (long long)a + b;
 }
 
+long long restar(int a, int b) {
+    return (long long)a - b;
+}
+
+long long multiplicar(int a, int b) {
+    return (long long)a * b;
+}
+
+// Requiere operacion entre 1 y 3.
+long long operar(int a, int b, int operacion) {
+    if (operacion == 1) {
+        return sumar(a, b);
+    }
+    if (operacion == 2) {
+        return restar(a, b);
+    }
+    return multiplicar(a, b);
+}

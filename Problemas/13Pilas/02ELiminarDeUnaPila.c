@@ -1,64 +1,92 @@
+// Desapilar (pop): sale el último elemento que entró (LIFO).
 #include <stdio.h>
 #include <stdlib.h>
 
-// Definición del nodo de la pila
-struct Nodo {
+typedef struct Nodo {
     int dato;
-    struct Nodo* siguiente;
-};
+    struct Nodo *siguiente;   // el elemento que quedó debajo
+} Nodo;
 
-// Función para insertar un elemento en la pila (push)
-void push(struct Nodo** tope, int valor) {
-    struct Nodo* nuevoNodo = (struct Nodo*)malloc(sizeof(struct Nodo));
-    nuevoNodo->dato = valor;
-    nuevoNodo->siguiente = *tope;
-    *tope = nuevoNodo;
-}
+// La pila es dueña de todos sus nodos.
+typedef struct {
+    Nodo *tope;
+    size_t cantidad;
+} Pila;
 
-// Función para eliminar el elemento en la cima de la pila (pop)
-void pop(struct Nodo** tope) {
-    if (*tope == NULL) {
-        printf("La pila está vacía, no se puede hacer pop.\n");
-        return;
+// Devuelve false si no hay memoria (la pila queda igual).
+bool pila_apilar(Pila *pila, int dato) {
+    Nodo *nodo = malloc(sizeof *nodo);
+    if (nodo == NULL) {
+        return false;
     }
-    struct Nodo* aux = *tope;      // Guardamos el nodo tope actual
-    *tope = (*tope)->siguiente;    // El nuevo tope es el siguiente nodo
-    printf("Elemento eliminado: %d\n", aux->dato);
-    free(aux);                     // Liberamos memoria del nodo eliminado
+    nodo->dato = dato;
+    nodo->siguiente = pila->tope;
+    pila->tope = nodo;
+    pila->cantidad++;
+    return true;
 }
 
-// Función para mostrar el contenido de la pila
-void mostrarPila(struct Nodo* tope) {
-    if (tope == NULL) {
+// Devuelve false si la pila está vacía (*dato no se modifica).
+bool pila_desapilar(Pila *pila, int *dato) {
+    if (pila->tope == NULL) {
+        return false;
+    }
+    Nodo *viejo = pila->tope;
+    *dato = viejo->dato;
+    pila->tope = viejo->siguiente;
+    free(viejo);
+    pila->cantidad--;
+    return true;
+}
+
+void pila_mostrar(const Pila *pila) {
+    if (pila->tope == NULL) {
         printf("La pila está vacía.\n");
         return;
     }
-    printf("Contenido de la pila:\n");
-    while (tope != NULL) {
-        printf("%d\n", tope->dato);
-        tope = tope->siguiente;
+    printf("Contenido de la pila (del tope hacia abajo):\n");
+    for (const Nodo *actual = pila->tope; actual != NULL; actual = actual->siguiente) {
+        printf("%d\n", actual->dato);
     }
 }
 
-int main() {
-    struct Nodo* pila = NULL;
-    int numero;
+void pila_destruir(Pila *pila) {
+    Nodo *actual = pila->tope;
+    while (actual != NULL) {
+        Nodo *debajo = actual->siguiente;
+        free(actual);
+        actual = debajo;
+    }
+    pila->tope = NULL;
+    pila->cantidad = 0;
+}
 
-    // Insertamos tres números en la pila
-    for (int i = 0; i < 3; i++) {
+int main(void) {
+    const int cantidad = 3;
+    Pila pila = {NULL, 0};
+
+    for (int i = 0; i < cantidad; i++) {
+        int numero = 0;
         printf("Ingrese un número para apilar: ");
-        scanf("%d", &numero);
-        push(&pila, numero);
+        if (scanf("%d", &numero) != 1) {
+            printf("Entrada inválida.\n");
+            pila_destruir(&pila);
+            return 1;
+        }
+        if (!pila_apilar(&pila, numero)) {
+            fprintf(stderr, "Sin memoria.\n");
+            pila_destruir(&pila);
+            return 1;
+        }
     }
 
-    // Mostramos la pila antes de eliminar
-    mostrarPila(pila);
+    pila_mostrar(&pila);
 
-    // Eliminamos el elemento en la cima (pop)
-    pop(&pila);
-
-    // Mostramos la pila después de eliminar el tope
-    mostrarPila(pila);
-
+    int valor = 0;
+    if (pila_desapilar(&pila, &valor)) {
+        printf("Elemento eliminado: %d\n", valor);
+    }
+    pila_mostrar(&pila);
+    pila_destruir(&pila);
     return 0;
 }
