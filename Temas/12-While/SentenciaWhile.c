@@ -1,14 +1,14 @@
+// Muestra los números del 1 al 10.
+// Idea: estado inicial, condición y actualización de un ciclo.
 #include <stdio.h>
 
-int main()
-{
-  int contador = 1; // Inicialización de la variable
+int main(void) {
+    int contador = 1;
 
-  while (contador <= 10)
-  { // Condición: Mientras contador sea menor o igual a 5
-    printf("Número: %d\n", contador);
-    contador++; // Incrementa el contador en 1
-  }
+    while (contador <= 10) {
+        printf("Número: %d\n", contador);
+        contador++;
+    }
 
-  return 0;
+    return 0;
 }

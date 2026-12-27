@@ -1,20 +1,21 @@
+// Declara, inicializa, muestra y reasigna variables de distintos tipos.
+// Toda variable se inicializa: leer una sin valor es un error.
+
 #include <stdio.h>
 
-int main()
-{
-  // Declaración de variables
-  int edad = 25;        // Variable de tipo entero
-  float precio = 15.99; // Variable de tipo flotante
-  char letra = 'A';     // Variable de tipo carácter
+int main(void) {
+    // Declaración e inicialización
+    int edad = 25;         // entero
+    double precio = 15.99; // con decimales
+    char letra = 'A';      // un carácter, entre comillas simples
 
-  // Mostramos los valores de las variables
-  printf("Edad: %d años\n", edad);
-  printf("Precio: $%.2f\n", precio);
-  printf("Letra: %c\n", letra);
+    printf("Edad: %d años\n", edad);
+    printf("Precio: $%.2f\n", precio);
+    printf("Letra: %c\n", letra);
 
-  // Modificamos la variable edad
-  edad = 30;
-  printf("Nueva edad: %d años\n", edad);
+    // Asignación: la variable es la misma, cambia su contenido
+    edad = 30;
+    printf("Nueva edad: %d años\n", edad);
 
-  return 0;
+    return 0;
 }

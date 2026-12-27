@@ -1,19 +1,16 @@
+// Muestra el inicio, la ejecución y el fin de un proceso como una secuencia de acciones.
+// sleep() es de POSIX (Linux y macOS), no de C estándar.
+
 #include <stdio.h>
-#include <unistd.h> // Para usar sleep()
-// Función que representa un proceso en ejecución
-void procesoEjemplo()
-{
-  printf("🔵 Proceso iniciado...\n");
-  sleep(2); // Simula que el proceso está haciendo algo durante 2 segundos
-  printf("🟢 Proceso ejecutándose...\n");
-  sleep(2);
-  printf("✅ Proceso finalizado.\n");
-}
-int main()
-{
-  printf("🖥️ Iniciando programa...\n");
-  // Llamamos a la función que simula un proceso
-  procesoEjemplo();
-  printf("🏁 Programa terminado.\n");
-  return 0;
+#include <unistd.h>
+
+int main(void) {
+    printf("Iniciando programa...\n");
+    printf("Proceso iniciado...\n");
+    sleep(2); // simula dos segundos de trabajo
+    printf("Proceso ejecutándose...\n");
+    sleep(2);
+    printf("Proceso finalizado.\n");
+    printf("Programa terminado.\n");
+    return 0;
 }

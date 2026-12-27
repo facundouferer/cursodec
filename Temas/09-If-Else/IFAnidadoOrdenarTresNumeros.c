@@ -1,52 +1,49 @@
+// Muestra tres números ordenados de mayor a menor.
+// Idea: if anidados que comparan de a pares hasta determinar el orden.
 #include <stdio.h>
 
-int main()
-{
+int main(void) {
+    int a;
+    int b;
+    int c;
 
-  int A, B, C;
-  printf("A: ");
-  scanf("%d", &A);
-  printf("B: ");
-  scanf("%d", &B);
-  printf("C: ");
-  scanf("%d", &C);
+    printf("A: ");
+    if (scanf("%d", &a) != 1) {
+        printf("Entrada inválida\n");
+        return 1;
+    }
+    printf("B: ");
+    if (scanf("%d", &b) != 1) {
+        printf("Entrada inválida\n");
+        return 1;
+    }
+    printf("C: ");
+    if (scanf("%d", &c) != 1) {
+        printf("Entrada inválida\n");
+        return 1;
+    }
 
-  if (A > B)
-  {
-    if (B > C)
-    {
-      printf("%d, %d, %d\n", A, B, C);
+    if (a > b) {
+        if (b > c) {
+            printf("%d, %d, %d\n", a, b, c);
+        } else {
+            if (a > c) {
+                printf("%d, %d, %d\n", a, c, b);
+            } else {
+                printf("%d, %d, %d\n", c, a, b);
+            }
+        }
+    } else {
+        if (c > b) {
+            printf("%d, %d, %d\n", c, b, a);
+        } else {
+            if (a > c) {
+                printf("%d, %d, %d\n", b, a, c);
+            } else {
+                printf("%d, %d, %d\n", b, c, a);
+            }
+        }
     }
-    else
-    {
-      if (A > C)
-      {
-        printf("%d, %d, %d\n", A, C, B);
-      }
-      else
-      {
-        printf("%d, %d, %d\n", C, A, B);
-      }
-    }
-  }
-  else
-  {
-    if (C > B)
-    {
-      printf("%d, %d, %d\n", C, B, A);
-    }
-    else
-    {
-      if (A > C)
-      {
-        printf("%d, %d, %d\n", B, A, C);
-      }
-      else
-      {
-        printf("%d, %d, %d\n", B, C, A);
-      }
-    }
-  }
 
-  return 0;
+    return 0;
 }

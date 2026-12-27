@@ -1,11 +1,11 @@
+// Muestra los números del 1 al 5.
+// Idea: el encabezado del for reúne inicialización, condición y actualización.
 #include <stdio.h>
 
-int main()
-{
-  for (int i = 1; i <= 5; i++)
-  { // Se inicializa i en 1, el ciclo sigue mientras i <= 5, se incrementa i en cada iteración
-    printf("Número: %d\n", i);
-  }
+int main(void) {
+    for (int i = 1; i <= 5; i++) {
+        printf("Número: %d\n", i);
+    }
 
-  return 0;
+    return 0;
 }

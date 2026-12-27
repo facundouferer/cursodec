@@ -1,20 +1,19 @@
+// Muestra las tablas del 1 al 9 en forma de cuadrícula.
+// Idea: while anidados; el contador interno se reinicia en cada fila.
 #include <stdio.h>
 
-int main()
-{
-    int multiplicando = 1, contador = 1;
+int main(void) {
+    int multiplicando = 1;
 
-    while (multiplicando < 10)
-    {
-        while (contador < 10)
-        {
-            int producto = multiplicando * contador;
-            printf("%d \t", producto);
+    while (multiplicando < 10) {
+        int contador = 1;
+        while (contador < 10) {
+            printf("%d \t", multiplicando * contador);
             contador++;
         }
         printf("\n");
         multiplicando++;
-        contador = 1;
     }
+
     return 0;
 }

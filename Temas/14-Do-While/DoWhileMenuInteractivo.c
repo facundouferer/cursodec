@@ -1,33 +1,40 @@
+// Menú que se repite hasta elegir salir.
+// Idea: do-while muestra el menú al menos una vez y switch atiende la opción.
 #include <stdio.h>
 
-int main()
-{
-  int opcion;
+#define SALUDAR 1
+#define DESPEDIRSE 2
+#define SALIR 3
 
-  do
-  {
-    printf("\n--- Menú ---\n");
-    printf("1. Saludar\n");
-    printf("2. Despedirse\n");
-    printf("3. Salir\n");
-    printf("Seleccione una opción: ");
-    scanf("%d", &opcion);
+int main(void) {
+    int opcion = 0;
 
-    switch (opcion)
-    {
-    case 1:
-      printf("¡Hola!\n");
-      break;
-    case 2:
-      printf("¡Adiós!\n");
-      break;
-    case 3:
-      printf("Saliendo del programa...\n");
-      break;
-    default:
-      printf("Opción no válida. Intente nuevamente.\n");
-    }
-  } while (opcion != 3); // Repite mientras la opción no sea 3
+    do {
+        printf("\n--- Menú ---\n");
+        printf("1. Saludar\n");
+        printf("2. Despedirse\n");
+        printf("3. Salir\n");
+        printf("Seleccione una opción: ");
+        if (scanf("%d", &opcion) != 1) {
+            printf("Entrada inválida\n");
+            return 1;
+        }
 
-  return 0;
+        switch (opcion) {
+            case SALUDAR:
+                printf("¡Hola!\n");
+                break;
+            case DESPEDIRSE:
+                printf("¡Adiós!\n");
+                break;
+            case SALIR:
+                printf("Saliendo del programa...\n");
+                break;
+            default:
+                printf("Opción no válida. Intente nuevamente.\n");
+                break;
+        }
+    } while (opcion != SALIR);
+
+    return 0;
 }

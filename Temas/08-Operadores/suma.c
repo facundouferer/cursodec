@@ -1,18 +1,25 @@
+// El operador + aplicado a dos enteros leídos por teclado.
+
 #include <stdio.h>
 
-int main()
-{
-  int num1, num2, suma;
+int main(void) {
+    int num1 = 0;
+    int num2 = 0;
 
-  printf("Ingrese el primer número: ");
-  scanf("%d", &num1);
+    printf("Ingrese el primer número: ");
+    if (scanf("%d", &num1) != 1) {
+        printf("Entrada inválida.\n");
+        return 1;
+    }
+    printf("Ingrese el segundo número: ");
+    if (scanf("%d", &num2) != 1) {
+        printf("Entrada inválida.\n");
+        return 1;
+    }
 
-  printf("Ingrese el segundo número: ");
-  scanf("%d", &num2);
+    // El cast actúa antes de sumar: la suma de dos int podría desbordar.
+    long long suma = (long long)num1 + num2;
 
-  suma = num1 + num2;
-
-  printf("La suma de %d y %d es %d\n", num1, num2, suma);
-
-  return 0;
+    printf("La suma de %d y %d es: %lld\n", num1, num2, suma);
+    return 0;
 }

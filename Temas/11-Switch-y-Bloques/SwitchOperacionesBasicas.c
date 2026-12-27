@@ -1,52 +1,61 @@
+// Calculadora de cuatro operaciones elegidas por menú.
+// Idea: un case por operación, con las opciones nombradas mediante #define.
 #include <stdio.h>
 
-int main()
-{
+#define SUMA 1
+#define RESTA 2
+#define MULTIPLICACION 3
+#define DIVISION 4
 
-  int opcion;
-  float numeroUno, numeroDos, resultado;
+int main(void) {
+    int opcion;
+    double numeroUno;
+    double numeroDos;
 
-  printf("1. Suma\n");
-  printf("2. Resta\n");
-  printf("3. Multiplicación\n");
-  printf("4. División\n");
+    printf("1. Suma\n");
+    printf("2. Resta\n");
+    printf("3. Multiplicación\n");
+    printf("4. División\n");
 
-  printf("Seleccione una opción (1-4): ");
-  scanf("%d", &opcion);
-
-  printf("Ingrese el primer numero: ");
-  scanf("%f", &numeroUno);
-
-  printf("Ingrese el segundo numero: ");
-  scanf("%f", &numeroDos);
-
-  switch (opcion)
-  {
-  case 1:
-    resultado = numeroUno + numeroDos;
-    printf("El resultado de la suma es: %.2f\n", resultado);
-    break;
-  case 2:
-    resultado = numeroUno - numeroDos;
-    printf("El resultado de la resta es: %.2f\n", resultado);
-    break;
-  case 3:
-    resultado = numeroUno * numeroDos;
-    printf("El resultado de la multiplicación es: %.2f\n", resultado);
-    break;
-  case 4:
-    if (numeroDos != 0)
-    {
-      resultado = numeroUno / numeroDos;
-      printf("El resultado de la división es: %.2f\n", resultado);
+    printf("Seleccione una opción (1-4): ");
+    if (scanf("%d", &opcion) != 1) {
+        printf("Entrada inválida\n");
+        return 1;
     }
-    else
-    {
-      printf("No se puede dividir entre cero.\n");
+
+    printf("Ingrese el primer número: ");
+    if (scanf("%lf", &numeroUno) != 1) {
+        printf("Entrada inválida\n");
+        return 1;
     }
-    break;
-  default:
-    printf("Opción inválida.\n");
-  }
-  return 0;
+
+    printf("Ingrese el segundo número: ");
+    if (scanf("%lf", &numeroDos) != 1) {
+        printf("Entrada inválida\n");
+        return 1;
+    }
+
+    switch (opcion) {
+        case SUMA:
+            printf("El resultado de la suma es: %.2f\n", numeroUno + numeroDos);
+            break;
+        case RESTA:
+            printf("El resultado de la resta es: %.2f\n", numeroUno - numeroDos);
+            break;
+        case MULTIPLICACION:
+            printf("El resultado de la multiplicación es: %.2f\n", numeroUno * numeroDos);
+            break;
+        case DIVISION:
+            if (numeroDos != 0) {
+                printf("El resultado de la división es: %.2f\n", numeroUno / numeroDos);
+            } else {
+                printf("No se puede dividir entre cero.\n");
+            }
+            break;
+        default:
+            printf("Opción inválida.\n");
+            break;
+    }
+
+    return 0;
 }

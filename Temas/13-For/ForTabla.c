@@ -1,24 +1,36 @@
+// Muestra la tabla de un número entre dos límites.
+// Idea: la inicialización y la condición del for salen de los datos leídos.
 #include <stdio.h>
 
-int main()
-{
-  printf("Numero a Multiplicar: ");
-  int numero;
-  scanf("%d", &numero);
+#define LIMITE 1000
 
-  printf("Límite Inferior: ");
-  int limiteInferior;
-  scanf("%d", &limiteInferior);
+int main(void) {
+    int numero;
+    int limiteInferior;
+    int limiteSuperior;
 
-  printf("Límite Superior: ");
-  int limiteSuperior;
-  scanf("%d", &limiteSuperior);
+    printf("Número a multiplicar: ");
+    if (scanf("%d", &numero) != 1) {
+        printf("Entrada inválida\n");
+        return 1;
+    }
 
-  for (int i = limiteInferior; i <= limiteSuperior; i++)
-  {
-    int resultado = numero * i;
-    printf("%d x %d = %d\n", numero, i, resultado);
-  }
+    printf("Límite inferior: ");
+    if (scanf("%d", &limiteInferior) != 1 || limiteInferior < -LIMITE || limiteInferior > LIMITE) {
+        printf("Entrada inválida\n");
+        return 1;
+    }
 
-  return 0;
+    printf("Límite superior: ");
+    if (scanf("%d", &limiteSuperior) != 1 || limiteSuperior < -LIMITE || limiteSuperior > LIMITE) {
+        printf("Entrada inválida\n");
+        return 1;
+    }
+
+    for (int i = limiteInferior; i <= limiteSuperior; i++) {
+        long long resultado = (long long) numero * i;
+        printf("%d x %d = %lld\n", numero, i, resultado);
+    }
+
+    return 0;
 }

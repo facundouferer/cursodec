@@ -1,27 +1,25 @@
+// Clasifica un número como positivo, negativo o cero.
+// Idea: un if anidado dentro del else; es la forma larga de una cadena else if.
 #include <stdio.h>
 
-int main()
-{
-  int numero;
+int main(void) {
+    int numero;
 
-  printf("Ingrese un número: ");
-  scanf("%d", &numero);
-
-  if (numero > 0)
-  { // Primer if
-    printf("El número es positivo.\n");
-  }
-  else
-  {
-    if (numero < 0)
-    { // Segundo if dentro del else
-      printf("El número es negativo.\n");
+    printf("Ingrese un número: ");
+    if (scanf("%d", &numero) != 1) {
+        printf("Entrada inválida\n");
+        return 1;
     }
-    else
-    {
-      printf("El número es cero.\n"); // Se ejecuta si numero no es ni mayor ni menor a 0
-    }
-  }
 
-  return 0;
+    if (numero > 0) {
+        printf("El número es positivo.\n");
+    } else {
+        if (numero < 0) {
+            printf("El número es negativo.\n");
+        } else {
+            printf("El número es cero.\n");
+        }
+    }
+
+    return 0;
 }

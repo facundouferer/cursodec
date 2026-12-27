@@ -1,19 +1,27 @@
+// Pide una clave hasta que sea la correcta.
+// Idea: lectura adelantada antes del ciclo y otra al final de cada vuelta.
 #include <stdio.h>
 
-int main()
-{
-  int clave;
+#define CLAVE_CORRECTA 1234
 
-  printf("Ingrese la clave numérica (1234): ");
-  scanf("%d", &clave);
+int main(void) {
+    int clave;
 
-  while (clave != 1234)
-  { // Mientras la clave no sea 1234
-    printf("Clave incorrecta. Intente nuevamente: ");
-    scanf("%d", &clave);
-  }
+    printf("Ingrese la clave numérica (%d): ", CLAVE_CORRECTA);
+    if (scanf("%d", &clave) != 1) {
+        printf("Entrada inválida\n");
+        return 1;
+    }
 
-  printf("¡Acceso concedido!\n");
+    while (clave != CLAVE_CORRECTA) {
+        printf("Clave incorrecta. Intente nuevamente: ");
+        if (scanf("%d", &clave) != 1) {
+            printf("Entrada inválida\n");
+            return 1;
+        }
+    }
 
-  return 0;
+    printf("¡Acceso concedido!\n");
+
+    return 0;
 }
